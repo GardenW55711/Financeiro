@@ -1,0 +1,249 @@
+{
+  "id": "c72167cd-a8dd-40b1-a534-f8b733fdaf69",
+  "createdAt": "2026-12-29T20:47:22.791Z",
+  "runtimeVersion": "c56c93dbe2d03e2d",
+  "launchAsset": {
+    "hash": "RyBXNB1mR489IEWFmvE2A_LA5oIihexUKz-iqeSS2m4",
+    "key": "32cf9162b6d2aa15624a4601e4c5057e",
+    "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/bundles/1.0.12.bundle",
+    "contentType": "application/javascript"
+  },
+  "assets": [
+    {
+      "hash": "i2Gkx-9w3JJ1PwSUl2SC9m_UFQ7CPfx3KrZeEDc6-lU",
+      "key": "778ffc9fe8773a878e9c30a6304784de",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/778ffc9fe8773a878e9c30a6304784de",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "kGZm3WiTRq2iMs42ia3vkHtCV_obWT8DY40rlJf2SIQ",
+      "key": "c79c3606a1cf168006ad3979763c7e0c",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/c79c3606a1cf168006ad3979763c7e0c",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "_6fuRbdkBbpzkhSVAI99aMneY5X0tpQdsGNGX244IyA",
+      "key": "02bc1fa7c0313217bde2d65ccbff40c9",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/02bc1fa7c0313217bde2d65ccbff40c9",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "hM9es7ICUPaeDkczvrTaX0F_BoKJKlrRteYlcHU8IbE",
+      "key": "35ba0eaec5a4f5ed12ca16fabeae451d",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/35ba0eaec5a4f5ed12ca16fabeae451d",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "mtuMXvypMuK3MrKT2oE70uMZUiYwVrzp4lF_7A8LanY",
+      "key": "0a328cd9c1afd0afe8e3b1ec5165b1b4",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/0a328cd9c1afd0afe8e3b1ec5165b1b4",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "yGu0he7mh-BsUA_EI09RpnhLRTDCrhHQx2SBEQvOMQU",
+      "key": "3cd68ccdb8938e3711da2e8831b85493",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/3cd68ccdb8938e3711da2e8831b85493",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "0Dpc16Zu8QxRR5FvnVh4stCgpa1G9AWjHNmWfvqlWv0",
+      "key": "61ca7e64b7d605716c57706cef640b9a",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/61ca7e64b7d605716c57706cef640b9a",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "q1YT0s5w-mfFkm6DE1NmSUUZn8GV-m_nbF_jzsRS4xo",
+      "key": "aff2c65b39a296d4f7e96d0f58169170",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/aff2c65b39a296d4f7e96d0f58169170",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "xOVOagp95jaqFTN4-8YupKQWlb_t-Af5Dfexj_1zP2c",
+      "key": "d8e7601e3df962f83c62371ac14964d8",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/d8e7601e3df962f83c62371ac14964d8",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "yGu0he7mh-BsUA_EI09RpnhLRTDCrhHQx2SBEQvOMQU",
+      "key": "3cd68ccdb8938e3711da2e8831b85493",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/3cd68ccdb8938e3711da2e8831b85493",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "IyXFOnPlTEOMu8YN_92LUT1HG6QuL1ZxPvQEuV4Mofw",
+      "key": "0747a1317bbe9c6fc340b889ef8ab3ae",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/0747a1317bbe9c6fc340b889ef8ab3ae",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "sbwYEMoj4sOM12lxxDWR1yYWEGEkDYt5KwV1cZbdtSg",
+      "key": "d84e297c3b3e49a614248143d53e40ca",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/d84e297c3b3e49a614248143d53e40ca",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "y9-SE-VfZcSNB2rNhCO3ya7k8bgRAf9slaOMTNioZGE",
+      "key": "1190ab078c57159f4245a328118fcd9a",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/1190ab078c57159f4245a328118fcd9a",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "0FydMNefRaeOVYWi5-xnxqBqiD3ZE34dUFnoyHszznY",
+      "key": "78c625386b4d0690b421eb0fc78f7b9c",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/78c625386b4d0690b421eb0fc78f7b9c",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "IyXFOnPlTEOMu8YN_92LUT1HG6QuL1ZxPvQEuV4Mofw",
+      "key": "0747a1317bbe9c6fc340b889ef8ab3ae",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/0747a1317bbe9c6fc340b889ef8ab3ae",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "unIvskv_CkxS5lbN8gXerFxd-F5briv20wcTvVDG1fc",
+      "key": "4403c6117ec30c859bc95d70ce4a71d3",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/4403c6117ec30c859bc95d70ce4a71d3",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "UwD1C-NlnRfYzuho7E5sDT9OiZRP1YmdPCD2p2egRfU",
+      "key": "069d99eb1fa6712c0b9034a58c6b57dd",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/069d99eb1fa6712c0b9034a58c6b57dd",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "bI8Rv9HH4idp3BNcFuzQ4FO7VVVNqIuWEdnPcdEhNvE",
+      "key": "c3273c9e5321f20d1e42c2efae2578c4",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/c3273c9e5321f20d1e42c2efae2578c4",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "XQdeDCh8T0RBtbXI_H6lzSfBG7YX7OoJdVlVvLGIkIM",
+      "key": "286d67d3f74808a60a78d3ebf1a5fb57",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/286d67d3f74808a60a78d3ebf1a5fb57",
+      "contentType": "image/png",
+      "fileExtension": ".png"
+    },
+    {
+      "hash": "nH-5BxpsKFgsa4RGjL_yx6ceArF-OjtFSKFZk40ikWs",
+      "key": "6148e7019854f3bde85b633cb88f3c25",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/6148e7019854f3bde85b633cb88f3c25",
+      "contentType": "font/ttf",
+      "fileExtension": ".ttf"
+    },
+    {
+      "hash": "zxc3KArxfQNnhuBtDrSbLOg_wwMWmgpDjD9LL4DujgY",
+      "key": "c73f4c729327eae068890e8765bb199d",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/c73f4c729327eae068890e8765bb199d",
+      "contentType": "font/ttf",
+      "fileExtension": ".ttf"
+    },
+    {
+      "hash": "yaAs6fiHKWI_kf7Jw7tXsmygL6EVEW0ltE3ZiSG7oZI",
+      "key": "42a64eb53a967fa64ab827c3a32bb973",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/42a64eb53a967fa64ab827c3a32bb973",
+      "contentType": "font/ttf",
+      "fileExtension": ".ttf"
+    },
+    {
+      "hash": "2r56HrWErnRNLShCKMUGXiiwOB7xEYX256QG4I-F-g8",
+      "key": "196be9d9a220066df3dfbf8bdec91b83",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/196be9d9a220066df3dfbf8bdec91b83",
+      "contentType": "font/ttf",
+      "fileExtension": ".ttf"
+    },
+    {
+      "hash": "wqIdXdma5vw2D5IY1yVNoVoM6uoI3gtHTPHYDOTiqv8",
+      "key": "a298cd61aebdb709299e2a7deb73ed93",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/a298cd61aebdb709299e2a7deb73ed93",
+      "contentType": "font/ttf",
+      "fileExtension": ".ttf"
+    },
+    {
+      "hash": "qWzqqx3BkkXOnttflR_ro3peVzImhbqhB5a_s81s-tw",
+      "key": "2b7bccab3f60dd133f6b0d6e1887c7a2",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/2b7bccab3f60dd133f6b0d6e1887c7a2",
+      "contentType": "image/jpeg",
+      "fileExtension": ".jpg"
+    },
+    {
+      "hash": "NChKhy79GlDWB2xxx5WXTVGVq88M3EQYu2qScTvAY-E",
+      "key": "f40d49a4b791ff91f90e9bdb21892f85",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/f40d49a4b791ff91f90e9bdb21892f85",
+      "contentType": "image/webp",
+      "fileExtension": ".webp"
+    },
+    {
+      "hash": "xLMb38p9RnRFWgCB1-q_8W7ToE_mwp2uYsrRDg-XY8Y",
+      "key": "bca2046ed0e565af6836d88521561c92",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/bca2046ed0e565af6836d88521561c92",
+      "contentType": "image/webp",
+      "fileExtension": ".webp"
+    },
+    {
+      "hash": "d_0PRQM9OewXh9CTN2nIeKRzY30H_pCwIt9tnjQh0nY",
+      "key": "4f786280372b2d6a18df65800df59566",
+      "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/assets/4f786280372b2d6a18df65800df59566",
+      "contentType": "image/webp",
+      "fileExtension": ".webp"
+    }
+  ],
+  "metadata": {},
+  "extra": {
+    "expoClient": {
+      "name": "Financeiro",
+      "slug": "financeiro",
+      "version": "1.0.12",
+      "orientation": "portrait",
+      "icon": "./assets/icon.png",
+      "userInterfaceStyle": "light",
+      "newArchEnabled": true,
+      "splash": {
+        "image": "./assets/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#0C0742"
+      },
+      "android": {
+        "package": "com.gardenw55711.financeiro",
+        "versionCode": 12,
+        "adaptiveIcon": {
+          "foregroundImage": "./assets/adaptive-icon.png",
+          "backgroundColor": "#24197F"
+        },
+        "edgeToEdgeEnabled": true,
+        "permissions": [
+          "REQUEST_INSTALL_PACKAGES"
+        ]
+      },
+      "plugins": [
+        "expo-sqlite",
+        "expo-secure-store"
+      ],
+      "updates": {
+        "enabled": true,
+        "checkAutomatically": "ON_LOAD",
+        "fallbackToCacheTimeout": 0,
+        "url": "https://raw.githubusercontent.com/GardenW55711/Financeiro/ota/c56c93dbe2d03e2d/manifest.json"
+      },
+      "runtimeVersion": "c56c93dbe2d03e2d"
+    }
+  }
+}
