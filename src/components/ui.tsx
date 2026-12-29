@@ -7,7 +7,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { C, R } from '../theme';
 import { addMonths, monthLabel, YM } from '../lib/dates';
 
-const DOTS = require('../../assets/dots.png');
+const FUNDO = require('../../assets/fundo.jpg');
 
 export function Screen(props: {
   children: React.ReactNode;
@@ -17,7 +17,7 @@ export function Screen(props: {
 }) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={props.edges ?? ['top']}>
-      <Image source={DOTS} resizeMode="repeat" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+      <Image source={FUNDO} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
       <ScrollView
         contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: props.edges ? 40 : 120 }}
         keyboardShouldPersistTaps="handled"
@@ -34,7 +34,7 @@ export function Screen(props: {
 export function Loading() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg }}>
-      <ActivityIndicator color={C.primary} size="large" />
+      <ActivityIndicator color={C.link} size="large" />
     </View>
   );
 }
@@ -60,7 +60,7 @@ export function H2({ children, right }: { children: React.ReactNode; right?: Rea
 export function LinkText({ title, onPress }: { title: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} hitSlop={10} accessibilityRole="link">
-      <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>{title}</Text>
+      <Text style={{ color: C.link, fontWeight: '700', fontSize: 13 }}>{title}</Text>
     </Pressable>
   );
 }
@@ -209,10 +209,10 @@ export function Dot({ color, size = 10 }: { color: string; size?: number }) {
 
 export function Pill({ text, tone }: { text: string; tone: 'ok' | 'warn' | 'neutral' | 'danger' }) {
   const map = {
-    ok: [C.greenSoft, C.greenDark, '#BFE3D3'],
-    warn: [C.warnSoft, C.warnDark, '#F3D3B3'],
+    ok: [C.greenSoft, C.greenDark, C.greenLine],
+    warn: [C.warnSoft, C.warnDark, C.warnLine],
     neutral: [C.primarySoft, C.primaryInk, C.primaryLine],
-    danger: [C.dangerSoft, C.danger, '#F4C6C1'],
+    danger: [C.dangerSoft, C.danger, C.dangerLine],
   } as const;
   const [bg, fg, line] = map[tone];
   return (
@@ -263,7 +263,7 @@ export function Empty({ text }: { text: string }) {
 /** Quadradinho de + (abrir) e × (fechar). */
 export function PlusBox({ open }: { open: boolean }) {
   return (
-    <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 1, borderColor: C.line, backgroundColor: C.control, alignItems: 'center', justifyContent: 'center' }}>
       <Ionicons name={open ? 'close' : 'add'} size={15} color={C.muted} />
     </View>
   );
@@ -295,19 +295,17 @@ export function RowDivider() {
   return <View style={{ height: 1, backgroundColor: C.lineSoft }} />;
 }
 
-const shadow = { shadowColor: '#140958', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } } as const;
-
 export const s = StyleSheet.create({
   title: { fontSize: 32, fontWeight: '800', color: C.ink, letterSpacing: -1.2 },
   sub: { fontSize: 14, color: C.muted, lineHeight: 20 },
   h2: { fontSize: 18, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },
-  card: { backgroundColor: C.card, borderRadius: R.panel, borderWidth: 1, borderColor: C.line, ...shadow },
+  card: { backgroundColor: C.card, borderRadius: R.panel, borderWidth: 1, borderColor: C.line },
   seg: { flexDirection: 'row', gap: 4, padding: 4, backgroundColor: C.segBg, borderRadius: R.control + 4, borderWidth: 1, borderColor: C.line },
   segBtn: { flex: 1, minHeight: 40, borderRadius: R.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  segOn: { backgroundColor: '#fff', elevation: 1 },
+  segOn: { backgroundColor: C.segOn },
   segTxt: { fontSize: 13, fontWeight: '600', color: C.muted },
   chip: {
-    minHeight: 36, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff',
+    minHeight: 36, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: C.line, backgroundColor: C.control,
     flexDirection: 'row', alignItems: 'center', gap: 6,
   },
   chipTxt: { fontSize: 13, fontWeight: '600', color: C.ink },
@@ -315,16 +313,16 @@ export const s = StyleSheet.create({
   hint: { fontSize: 13, color: C.muted, lineHeight: 18 },
   input: {
     minHeight: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: C.line, borderRadius: R.control,
-    backgroundColor: '#fff', fontSize: 15, color: C.ink,
+    backgroundColor: C.control, fontSize: 15, color: C.ink,
   },
   primary: { minHeight: 52, borderRadius: 14, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
   primaryTxt: { color: '#fff', fontSize: 16, fontWeight: '800' },
   dashed: {
-    minHeight: 52, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: C.dashed, backgroundColor: '#fff',
+    minHeight: 52, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: C.dashed, backgroundColor: C.control,
     alignItems: 'center', justifyContent: 'center',
   },
   iconBtn: {
-    width: 44, height: 44, borderRadius: R.control, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff',
+    width: 44, height: 44, borderRadius: R.control, borderWidth: 1, borderColor: C.line, backgroundColor: C.control,
     alignItems: 'center', justifyContent: 'center',
   },
 });

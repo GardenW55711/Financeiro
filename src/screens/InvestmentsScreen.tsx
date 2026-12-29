@@ -306,7 +306,7 @@ export default function InvestmentsScreen() {
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <View style={{ flex: 1, minWidth: 130, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 10, gap: 2 }}>
+    <View style={{ flex: 1, minWidth: 130, backgroundColor: 'rgba(12,7,66,0.28)', borderRadius: 12, padding: 10, gap: 2 }}>
       <Text style={{ fontSize: 11, color: C.onDark, fontWeight: '600' }}>{label}</Text>
       <Text style={{ fontSize: 15, color: '#fff', fontWeight: '800' }}>{value}</Text>
       {sub ? <Text style={{ fontSize: 11, color: C.onDark, fontWeight: '700' }}>{sub}</Text> : null}
@@ -319,7 +319,7 @@ function LearnCard({ icon, title, text, onPress }: { icon: string; title: string
     <Pressable onPress={onPress} accessibilityRole="button">
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 36, height: 36, borderRadius: R.tile, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={icon as any} size={22} color={C.primary} />
+          <Ionicons name={icon as any} size={22} color={C.link} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 15, fontWeight: '800', color: C.ink }}>{title}</Text>
@@ -336,13 +336,13 @@ function ShortcutRow({ nav }: { nav: ReturnType<typeof useNav> }) {
     <View style={{ flexDirection: 'row', gap: 10 }}>
       <Pressable onPress={() => nav.navigate('Guia')} style={{ flex: 1 }} accessibilityRole="button">
         <Card style={{ alignItems: 'center', gap: 6 }}>
-          <Ionicons name="book-outline" size={22} color={C.primary} />
+          <Ionicons name="book-outline" size={22} color={C.link} />
           <Text style={{ fontSize: 13, fontWeight: '800', color: C.ink }}>Guia de análise</Text>
         </Card>
       </Pressable>
       <Pressable onPress={() => nav.navigate('Calculadoras')} style={{ flex: 1 }} accessibilityRole="button">
         <Card style={{ alignItems: 'center', gap: 6 }}>
-          <Ionicons name="calculator-outline" size={22} color={C.primary} />
+          <Ionicons name="calculator-outline" size={22} color={C.link} />
           <Text style={{ fontSize: 13, fontWeight: '800', color: C.ink }}>Calculadoras</Text>
         </Card>
       </Pressable>

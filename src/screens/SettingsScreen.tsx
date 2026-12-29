@@ -295,7 +295,7 @@ export default function SettingsScreen() {
             hint="Ajuda a reconhecer Pix para você mesmo. Se tiver mais de um jeito, separe por vírgula."
           />
           {nameHint && !names.trim() ? (
-            <TextButton title={`Usar “${nameHint}”`} color={C.primary} onPress={() => setNames(nameHint)} />
+            <TextButton title={`Usar “${nameHint}”`} color={C.link} onPress={() => setNames(nameHint)} />
           ) : null}
           <PrimaryButton title="Salvar e reconhecer agora" onPress={runDetection} loading={detecting} />
           <Text style={ui.hint}>
@@ -321,7 +321,7 @@ export default function SettingsScreen() {
           />
           <PrimaryButton title="Salvar e testar" onPress={saveBrapi} loading={testingBrapi} />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <TextButton title="Abrir brapi.dev" onPress={() => Linking.openURL('https://brapi.dev/dashboard')} color={C.primary} />
+            <TextButton title="Abrir brapi.dev" onPress={() => Linking.openURL('https://brapi.dev/dashboard')} color={C.link} />
             {brapiSaved ? <TextButton title="Remover token" color={C.danger} onPress={async () => { await setBrapiToken(null); setBrapiSaved(false); }} /> : null}
           </View>
         </Card>

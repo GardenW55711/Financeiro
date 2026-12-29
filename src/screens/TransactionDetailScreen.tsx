@@ -195,7 +195,7 @@ export default function TransactionDetailScreen() {
             onPress={() => setPicking(true)}
             accessibilityRole="button"
             accessibilityHint="Trocar a categoria"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.line }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.line }}
           >
             <Dot color={current?.color ?? C.warn} size={14} />
             <View style={{ flex: 1, gap: 2 }}>
@@ -204,7 +204,7 @@ export default function TransactionDetailScreen() {
               </Text>
               {auto ? <Text style={ui.hint}>Escolhida pelo app {auto}.</Text> : null}
             </View>
-            <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>Trocar</Text>
+            <Text style={{ color: C.link, fontWeight: '700', fontSize: 13 }}>Trocar</Text>
           </Pressable>
         )}
         {current?.excluded ? (
@@ -217,8 +217,8 @@ export default function TransactionDetailScreen() {
       </View>
 
       {!manual && tx && picking ? (
-        <Pressable onPress={() => setRemember(!remember)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 14, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.line }}>
-          <Ionicons name={remember ? 'checkbox' : 'square-outline'} size={24} color={C.primary} />
+        <Pressable onPress={() => setRemember(!remember)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 14, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.line }}>
+          <Ionicons name={remember ? 'checkbox' : 'square-outline'} size={24} color={C.link} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontSize: 14, fontWeight: '700', color: C.ink }}>Lembrar para os próximos</Text>
             <Text style={ui.hint}>Lançamentos com “{tx.description}” já entram com esta categoria e tags.</Text>
@@ -274,7 +274,7 @@ export default function TransactionDetailScreen() {
             />
           </View>
           {!manual && tx?.category_id !== 'transferencia' && categoryId !== 'transferencia' ? (
-            <TextButton title="⇄ É transferência entre minhas contas" color={C.primary} onPress={() => { setCategoryId('transferencia'); setPicking(false); }} />
+            <TextButton title="⇄ É transferência entre minhas contas" color={C.link} onPress={() => { setCategoryId('transferencia'); setPicking(false); }} />
           ) : null}
         </View>
       </Collapse>

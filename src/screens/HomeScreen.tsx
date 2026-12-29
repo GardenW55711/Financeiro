@@ -129,7 +129,7 @@ export default function HomeScreen() {
           {view.total > 0 ? (
             <View style={{ height: 12, borderRadius: 6, overflow: 'hidden', flexDirection: 'row', backgroundColor: C.track }}>
               {view.cats.map((c) => (
-                <View key={c.id} style={{ width: pw(pct(c.value, view.total)), backgroundColor: c.color, borderRightWidth: 2, borderRightColor: '#fff' }} />
+                <View key={c.id} style={{ width: pw(pct(c.value, view.total)), backgroundColor: c.color, borderRightWidth: 2, borderRightColor: C.solid }} />
               ))}
             </View>
           ) : <Text style={{ fontSize: 13, color: C.muted }}>Nenhum gasto neste período ainda.</Text>}
@@ -153,7 +153,7 @@ export default function HomeScreen() {
           <View>
             <RowDivider />
             <Pressable onPress={() => setAllCats(!allCats)} accessibilityRole="button" style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>{allCats ? 'Mostrar menos' : `Ver mais ${rest}`}</Text>
+              <Text style={{ color: C.link, fontWeight: '700', fontSize: 13 }}>{allCats ? 'Mostrar menos' : `Ver mais ${rest}`}</Text>
             </Pressable>
           </View>
         ) : null}

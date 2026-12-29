@@ -123,7 +123,7 @@ export default function CalendarScreen() {
         accessibilityState={{ selected: on }}
         style={{
           flex: 1, height: tall ? 64 : 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 4,
-          backgroundColor: on ? C.primary : hasPay ? C.greenSoft : '#fff',
+          backgroundColor: on ? C.primary : hasPay ? C.greenSoft : C.inset,
           borderWidth: isToday && !on ? 1.5 : 0, borderColor: C.primary,
         }}
       >
@@ -174,7 +174,7 @@ export default function CalendarScreen() {
           </View>
         ))}
         {view.banks.length ? (
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, paddingHorizontal: 16, backgroundColor: C.bg, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, paddingHorizontal: 16, backgroundColor: C.inset, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 }}>
             <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink }}>Total disponível</Text>
             <Text style={{ fontSize: 17, fontWeight: '800', color: C.ink }}>{hide(brl(view.totalBalance))}</Text>
           </View>
@@ -213,10 +213,10 @@ export default function CalendarScreen() {
               <View style={{ flexDirection: 'row', gap: 4 }}>{(weeks[weekIdx] ?? []).map((d, i) => dayCell(d, i, true))}</View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Pressable disabled={weekIdx === 0} onPress={() => setSel((weeks[weekIdx - 1] ?? []).find((d) => d !== null) ?? sel)} style={{ minHeight: 40, justifyContent: 'center', opacity: weekIdx === 0 ? 0.4 : 1 }}>
-                  <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>‹ Semana anterior</Text>
+                  <Text style={{ color: C.link, fontWeight: '700', fontSize: 13 }}>‹ Semana anterior</Text>
                 </Pressable>
                 <Pressable disabled={weekIdx >= weeks.length - 1} onPress={() => setSel((weeks[weekIdx + 1] ?? []).find((d) => d !== null) ?? sel)} style={{ minHeight: 40, justifyContent: 'center', opacity: weekIdx >= weeks.length - 1 ? 0.4 : 1 }}>
-                  <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>Próxima semana ›</Text>
+                  <Text style={{ color: C.link, fontWeight: '700', fontSize: 13 }}>Próxima semana ›</Text>
                 </Pressable>
               </View>
             </>

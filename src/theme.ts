@@ -1,36 +1,44 @@
-// Cores do app. Roxos tirados do site da Cemiar; fundo claro e painéis no estilo do Copy Haste.
+// Cores do app: fundo roxo escuro em degradê (assets/fundo.jpg) e painéis de vidro escuro por cima.
+// Roxos inspirados no site da Cemiar; formas dos painéis e etiquetas, no Copy Haste.
 export const C = {
-  bg: '#FAFAF8',
-  card: '#FFFFFF',
-  line: '#E6E5EA',
-  lineSoft: '#EEEDF1',
-  track: '#F1F0F5',
-  segBg: '#EFEEF4',
-  ink: '#0E0B1F',
-  ink2: '#454155',
-  muted: '#67637A',
-  faint: '#918DA3',
-  // Roxo: marca, botões e links
-  primary: '#5B4CF0',
-  primaryInk: '#4037CE',
-  primarySoft: '#EEECFF',
-  primaryLine: '#D5D0FF',
+  bg: '#0C0742', // igual ao topo da imagem de fundo, para o cabeçalho emendar sem linha
+  solid: '#1A1160', // onde não pode ser transparente: barra de baixo, janelas
+  card: 'rgba(15,9,70,0.62)',
+  control: 'rgba(255,255,255,0.07)', // campos, botões pequenos
+  inset: 'rgba(255,255,255,0.05)', // blocos dentro de painéis
+  line: 'rgba(190,182,255,0.20)',
+  lineSoft: 'rgba(190,182,255,0.12)',
+  track: 'rgba(255,255,255,0.10)',
+  segBg: 'rgba(6,3,40,0.45)',
+  segOn: 'rgba(255,255,255,0.16)',
+  ink: '#FFFFFF',
+  ink2: '#DDD9F7',
+  muted: '#B7B1DF',
+  faint: '#958FC4',
+  // Roxo: "primary" é fundo de botão; "link" é o mesmo papel em texto e ícone
+  primary: '#6158FF',
+  link: '#B4ACFF',
+  primaryInk: '#CFCAFF',
+  primarySoft: 'rgba(125,112,255,0.20)',
+  primaryLine: 'rgba(165,155,255,0.40)',
   // Verde: só para dinheiro que entra e o que está certo
-  green: '#0B7A55',
-  greenDark: '#07603F',
-  greenSoft: '#E6F5EE',
-  warn: '#B9560B',
-  warnDark: '#944207',
-  warnSoft: '#FDF1E4',
-  danger: '#B42318',
-  dangerSoft: '#FDEBE9',
-  dashed: '#BDB9CC',
-  // Texto claro em cima do roxo escuro
-  onDark: '#D9D5FF',
+  green: '#5CE0A8',
+  greenDark: '#8CEFC4',
+  greenSoft: 'rgba(92,224,168,0.14)',
+  greenLine: 'rgba(92,224,168,0.35)',
+  warn: '#FFB26B',
+  warnDark: '#FFC790',
+  warnSoft: 'rgba(255,170,90,0.14)',
+  warnLine: 'rgba(255,170,90,0.35)',
+  danger: '#FF9489',
+  dangerSoft: 'rgba(255,120,110,0.15)',
+  dangerLine: 'rgba(255,120,110,0.38)',
+  dashed: 'rgba(190,182,255,0.38)',
+  onDark: '#E6E3FF', // texto de apoio nos cartões de destaque
 };
 
-/** Fundo dos cartões de destaque, do escuro para o claro. */
-export const HERO = ['#0C0742', '#24197F', '#4A3BD0'] as const;
+/** Cartões de destaque: mais claros que o fundo, para saltarem. */
+export const HERO = ['#3323B0', '#5043E6', '#6A5CF2'] as const;
 
 /** Cantos arredondados: painel grande, controle e peça pequena. */
 export const R = { panel: 24, control: 12, tile: 9 };

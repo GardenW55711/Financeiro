@@ -6,6 +6,7 @@ import { Category, DEFAULT_CATEGORIES, guessCategory, matchRule, Rule } from './
 import { classify, Classified } from './lib/classify';
 import { Bill, BillManual } from './lib/bills';
 import { DEFAULT_PAY_SETTINGS, PaySettings } from './lib/paydays';
+import { onDark } from './lib/color';
 import { normalize, rulePattern } from './lib/format';
 import { Investment } from './lib/investments';
 import { investmentByBank, investmentByText } from './lib/invest-moves';
@@ -153,7 +154,8 @@ export async function setItemIds(ids: string[]): Promise<void> {
 
 export async function listCategories(): Promise<Category[]> {
   const db = await getDb();
-  return db.getAllAsync<Category>('SELECT * FROM categories ORDER BY sort, name');
+  const rows = await db.getAllAsync<Category>('SELECT * FROM categories ORDER BY sort, name');
+  return rows.map((c) => ({ ...c, color: onDark(c.color) }));
 }
 
 export async function addCategory(name: string, color: string): Promise<void> {

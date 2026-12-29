@@ -17,7 +17,7 @@ export function AllocationCard({ title, slices, hidden }: { title: string; slice
       <Text style={{ fontSize: 14, fontWeight: '800', color: C.ink }}>{title}</Text>
       <View style={{ height: 14, borderRadius: 7, overflow: 'hidden', flexDirection: 'row', backgroundColor: C.track }}>
         {slices.map((s) => (
-          <View key={s.key} style={{ width: pw(s.pct), backgroundColor: s.color, borderRightWidth: 2, borderRightColor: '#fff' }} />
+          <View key={s.key} style={{ width: pw(s.pct), backgroundColor: s.color, borderRightWidth: 2, borderRightColor: C.solid }} />
         ))}
       </View>
       {slices.map((s) => (
@@ -36,7 +36,7 @@ export function AllocationCard({ title, slices, hidden }: { title: string; slice
 export function StatBox({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'ok' | 'warn' | 'danger' }) {
   const color = tone === 'ok' ? C.green : tone === 'warn' ? C.warn : tone === 'danger' ? C.danger : C.ink;
   return (
-    <View style={{ flex: 1, minWidth: 96, backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 2 }}>
+    <View style={{ flex: 1, minWidth: 96, backgroundColor: C.inset, borderRadius: 12, padding: 10, gap: 2 }}>
       <Text style={{ fontSize: 11, color: C.muted, fontWeight: '700' }}>{label}</Text>
       <Text style={{ fontSize: 15, fontWeight: '800', color }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
       {sub ? <Text style={{ fontSize: 11, color: C.muted }} numberOfLines={2}>{sub}</Text> : null}

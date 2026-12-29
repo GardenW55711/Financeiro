@@ -44,7 +44,7 @@ export default function UpdateBanner() {
   return (
     <View style={{ backgroundColor: C.primarySoft, borderRadius: 16, padding: 14, gap: 10 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <Ionicons name="arrow-down-circle" size={24} color={C.primary} />
+        <Ionicons name="arrow-down-circle" size={24} color={C.link} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 14, fontWeight: '800', color: C.ink }}>
             {isUpdatePending ? 'Atualização pronta' : `Nova versão disponível (${info?.version})`}

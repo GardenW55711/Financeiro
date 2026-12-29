@@ -29,14 +29,14 @@ export default function MoneyToday({ accounts, investments }: { accounts: Accoun
   return (
     <Hero style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ fontSize: 13, fontWeight: '600', color: C.primarySoft }}>Em conta</Text>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: C.onDark }}>Em conta</Text>
         <Pressable onPress={toggleHidden} hitSlop={12} accessibilityRole="button" accessibilityLabel={hidden ? 'Mostrar valores' : 'Esconder valores'}>
           <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={20} color="#fff" />
         </Pressable>
       </View>
       <Pressable onPress={() => nav.navigate('Bancos')} accessibilityRole="button" accessibilityHint="Ver bancos e cartões" style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text style={{ flex: 1, fontSize: 30, fontWeight: '800', color: '#fff', letterSpacing: -1.4 }}>{money(inAccounts)}</Text>
-        <Ionicons name="chevron-forward" size={20} color={C.primarySoft} />
+        <Ionicons name="chevron-forward" size={20} color={C.onDark} />
       </Pressable>
       {investments.length ? (
         <Pressable
@@ -44,7 +44,7 @@ export default function MoneyToday({ accounts, investments }: { accounts: Accoun
           accessibilityRole="button"
           style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.18)', paddingTop: 12 }}
         >
-          <Text style={{ fontSize: 13, color: C.primarySoft, fontWeight: '600' }}>Investido</Text>
+          <Text style={{ fontSize: 13, color: C.onDark, fontWeight: '600' }}>Investido</Text>
           <Text style={{ fontSize: 14, color: '#fff', fontWeight: '800' }}>{money(invested)}</Text>
         </Pressable>
       ) : null}

@@ -26,8 +26,8 @@ export default function BankNameModal({ account, onClose, onSaved }: {
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'center', padding: 20 }}>
-          <Pressable onPress={() => {}} style={{ backgroundColor: C.card, borderRadius: 20, padding: 18, gap: 12 }}>
+        <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(4,2,30,0.7)', justifyContent: 'center', padding: 20 }}>
+          <Pressable onPress={() => {}} style={{ backgroundColor: C.solid, borderRadius: 20, padding: 18, borderWidth: 1, borderColor: C.line, gap: 12 }}>
             <Text style={{ fontSize: 17, fontWeight: '800', color: C.ink }}>Nome do banco</Text>
             <Text style={{ fontSize: 12, color: C.muted }}>{account.name} · {accountLabel(account)}</Text>
             <TextInput
@@ -40,7 +40,7 @@ export default function BankNameModal({ account, onClose, onSaved }: {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {SUGESTOES.map((s) => (
                 <Pressable key={s} onPress={() => setName(s)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: name === s ? C.primarySoft : C.track }}>
-                  <Text style={{ fontSize: 13, fontWeight: '600', color: name === s ? C.primary : C.ink2 }}>{s}</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: name === s ? C.link : C.ink2 }}>{s}</Text>
                 </Pressable>
               ))}
             </View>

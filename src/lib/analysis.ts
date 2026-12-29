@@ -42,7 +42,7 @@ export function groupByCategory(txs: TxForAnalysis[], cats: Category[]): Slice[]
   return Array.from(sums.entries())
     .map(([id, value]) => {
       const c = byId.get(id);
-      return { id, value, name: c ? c.name : 'Sem categoria', color: c ? c.color : '#B45309' };
+      return { id, value, name: c ? c.name : 'Sem categoria', color: c ? c.color : '#FFB26B' };
     })
     .sort((a, b) => b.value - a.value);
 }

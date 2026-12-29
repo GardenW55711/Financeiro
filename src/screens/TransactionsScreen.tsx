@@ -84,7 +84,7 @@ export default function TransactionsScreen() {
       </View>
       <MonthNav ym={ym} onChange={setYm} />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: R.control }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, backgroundColor: C.control, borderWidth: 1, borderColor: C.line, borderRadius: R.control }}>
         <Ionicons name="search" size={18} color={C.muted} />
         <TextInput
           value={search}
@@ -95,7 +95,7 @@ export default function TransactionsScreen() {
           style={{ flex: 1, fontSize: 15, color: C.ink, minHeight: 44 }}
         />
         <Pressable onPress={() => setShowFilters(!showFilters)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Filtros" accessibilityState={{ expanded: showFilters }}>
-          <Ionicons name={showFilters ? 'close' : 'filter'} size={20} color={cat || acc ? C.primary : C.ink2} />
+          <Ionicons name={showFilters ? 'close' : 'filter'} size={20} color={cat || acc ? C.link : C.ink2} />
         </Pressable>
       </View>
 

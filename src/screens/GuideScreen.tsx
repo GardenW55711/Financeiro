@@ -29,7 +29,7 @@ export default function GuideScreen() {
 
       <View style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Ionicons name={sec.icon as any} size={24} color={C.primary} />
+          <Ionicons name={sec.icon as any} size={24} color={C.link} />
           <Text style={{ flex: 1, fontSize: 22, fontWeight: '800', color: C.ink }}>{sec.title}</Text>
         </View>
         <Text style={{ fontSize: 14, color: C.ink2, lineHeight: 21 }}>{sec.intro}</Text>

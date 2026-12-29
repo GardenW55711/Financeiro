@@ -287,3 +287,12 @@ test('atualização: interna, APK ou nenhuma', () => {
   assert.equal(updateKind(s, '1.0.12', null), 'apk');
   assert.equal(updateKind(s, '1.0.16', 'bbb'), null); // não oferece APK mais velho que o instalado
 });
+
+import { onDark } from '../src/lib/color';
+
+test('cor das categorias clareia no fundo escuro sem mudar o tom', () => {
+  assert.equal(onDark('#FFB26B'), '#FFB26B'); // já é clara
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(onDark('#0F4C5C').slice(i, i + 2), 16));
+  assert.ok(b > g && g > r && r > 90);
+  assert.match(onDark('#000000'), /^#(..)\1\1$/); // preto vira cinza
+});

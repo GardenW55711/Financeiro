@@ -88,7 +88,7 @@ export default function AccountsScreen() {
             ) : <Empty text="Nenhuma compra neste cartão no mês." />}
             {txs.length ? (
               <Pressable onPress={() => nav.navigate('Tabs', { screen: 'Lancamentos', params: { accountId: a.id, ym: ymKey(ym) } })} style={{ minHeight: 44, justifyContent: 'center' }}>
-                <Text style={{ color: C.primary, fontWeight: '700' }}>Ver as {txs.length} compras deste cartão ›</Text>
+                <Text style={{ color: C.link, fontWeight: '700' }}>Ver as {txs.length} compras deste cartão ›</Text>
               </Pressable>
             ) : null}
           </View>
@@ -117,7 +117,7 @@ export default function AccountsScreen() {
             </View>
             <RowDivider />
             <Pressable onPress={() => nav.navigate('Tabs', { screen: 'Lancamentos', params: { accountId: a.id, ym: ymKey(ym) } })} style={{ minHeight: 40, justifyContent: 'center' }}>
-              <Text style={{ color: C.primary, fontWeight: '700' }}>Ver lançamentos desta conta ›</Text>
+              <Text style={{ color: C.link, fontWeight: '700' }}>Ver lançamentos desta conta ›</Text>
             </Pressable>
           </Card>
         );
@@ -128,7 +128,7 @@ export default function AccountsScreen() {
 
 function Stat({ label, value, color = C.ink }: { label: string; value: string; color?: string }) {
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 4 }}>
+    <View style={{ flex: 1, backgroundColor: C.inset, borderRadius: 12, padding: 10, gap: 4 }}>
       <Text style={{ fontSize: 11, color: C.muted, fontWeight: '700' }}>{label}</Text>
       <Text style={{ fontSize: 13, fontWeight: '800', color }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
     </View>

@@ -203,7 +203,7 @@ export default function AssetScreen() {
                 </Text>
                 <TextButton
                   title="Abrir na calculadora"
-                  color={C.primary}
+                  color={C.link}
                   onPress={() => nav.navigate('Calculadoras', { tool: fii ? 'teto' : 'graham', lpa: quote.lpa ?? undefined, vpa: quote.vpa ?? undefined, div12m: quote.dividends12m ?? undefined, price: quote.price ?? undefined })}
                 />
               </Card>
@@ -236,18 +236,18 @@ export default function AssetScreen() {
           <Card style={{ gap: 8 }}>
             {(fii ? FII_CHECKLIST : STOCK_CHECKLIST).map((c) => (
               <View key={c} style={{ flexDirection: 'row', gap: 8 }}>
-                <Ionicons name="checkbox-outline" size={16} color={C.primary} />
+                <Ionicons name="checkbox-outline" size={16} color={C.link} />
                 <Text style={{ flex: 1, fontSize: 13, color: C.ink2, lineHeight: 18 }}>{c}</Text>
               </View>
             ))}
-            <TextButton title={fii ? 'Entender os indicadores de FII' : 'Entender os indicadores de ações'} color={C.primary} onPress={() => nav.navigate('Guia', { section: fii ? 'fii' : 'acoes' })} />
+            <TextButton title={fii ? 'Entender os indicadores de FII' : 'Entender os indicadores de ações'} color={C.link} onPress={() => nav.navigate('Guia', { section: fii ? 'fii' : 'acoes' })} />
           </Card>
         </>
       ) : null}
 
       {inv?.source === 'manual' ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <TextButton title="Editar" color={C.primary} onPress={() => nav.navigate('Investimento', { id: inv.id })} />
+          <TextButton title="Editar" color={C.link} onPress={() => nav.navigate('Investimento', { id: inv.id })} />
           <TextButton
             title="Apagar"
             color={C.danger}
