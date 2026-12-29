@@ -246,7 +246,7 @@ test('CNPJ: validação e busca, sem confundir com CPF', () => {
   assert.equal(cnaeDigits(0), null);
 });
 
-import { investmentByBank, investmentByText } from '../src/lib/invest-moves';
+import { investmentByBank, investmentByText, moveRoute } from '../src/lib/invest-moves';
 import { investedIn } from '../src/lib/analysis';
 
 test('investimentos: aporte e resgate não são gasto', () => {
@@ -269,4 +269,10 @@ test('investimentos: aporte e resgate não são gasto', () => {
   // como a Carteira lê um título do Tesouro
   const td = mapInvestment({ id: 'td', name: 'Tesouro Selic 2031', type: 'FIXED_INCOME', subtype: 'TREASURY', quantity: 0.03, value: 18000, status: 'ACTIVE' }, 'i', 'XP', 'x')!;
   assert.equal(td.balance, 540);
+});
+
+test('investimento aparece como transferência', () => {
+  assert.deepEqual(moveRoute('DEBIT', 'XP', 'Tesouro Direto'), ['XP', 'Tesouro Direto']);
+  assert.deepEqual(moveRoute('CREDIT', 'XP', 'CDB'), ['CDB', 'XP']);
+  assert.deepEqual(moveRoute('DEBIT', null, null), ['Conta', 'Investimentos']);
 });

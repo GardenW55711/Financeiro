@@ -10,6 +10,7 @@ import {
   listCategories, parseTags, saveMeta, Tx, undoTransfer, updateManual,
 } from '../db';
 import { CatSource, formatCnpj, SOURCE_TEXT } from '../lib/classify';
+import { moveRoute } from '../lib/invest-moves';
 import { REASON_TEXT, TransferReason } from '../lib/transfers';
 import { Category } from '../lib/categories';
 import { longDate, todayYmd } from '../lib/dates';
@@ -130,6 +131,8 @@ export default function TransactionDetailScreen() {
 
   const current = cats.find((c) => c.id === categoryId);
   const isInv = categoryId === 'investimento';
+  const isMove = isInv || categoryId === 'transferencia';
+  const route = isInv && tx ? moveRoute(tx.type, accName.split(' · ')[0], tx.cat_detail) : null;
   const company = tx?.company || tx?.merchant_name;
   const auto = tx?.cat_source && tx.category_id === categoryId ? SOURCE_TEXT[tx.cat_source as CatSource] : null;
 
@@ -144,11 +147,12 @@ export default function TransactionDetailScreen() {
         </View>
       ) : tx ? (
         <View style={{ alignItems: 'center', gap: 6, paddingVertical: 4 }}>
-          <Text style={{ fontSize: 36, fontWeight: '800', color: tx.type === 'CREDIT' || isInv ? C.green : C.ink }}>
-            {isInv ? '' : tx.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(tx.amount))}
+          <Text style={{ fontSize: 36, fontWeight: '800', color: tx.type === 'CREDIT' && !isMove ? C.green : C.ink }}>
+            {isMove ? '' : tx.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(tx.amount))}
           </Text>
           <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink, textAlign: 'center' }}>{tx.description}</Text>
           <Text style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>{longDate(tx.date)} · {accName}</Text>
+          {route ? <Text style={{ fontSize: 14, fontWeight: '700', color: C.ink2 }}>⇄ {route.join(' → ')}</Text> : null}
           {tx.total_installments && tx.total_installments > 1 ? (
             <Text style={{ fontSize: 12, color: C.muted }}>Parcela {tx.installment_number} de {tx.total_installments}</Text>
           ) : null}
@@ -205,8 +209,8 @@ export default function TransactionDetailScreen() {
         {current?.excluded ? (
           <Text style={ui.hint}>
             {!isInv ? 'Não entra no total de gastos.'
-              : kind === 'CREDIT' ? 'Resgate: o dinheiro já era seu, então não conta como entrada.'
-                : 'Saiu da conta, mas continua sendo seu. Não conta como gasto.'}
+              : kind === 'CREDIT' ? 'Transferência: o dinheiro já era seu, então não conta como entrada.'
+                : 'Transferência: saiu da conta, mas continua sendo seu. Não conta como gasto.'}
           </Text>
         ) : null}
       </View>

@@ -68,8 +68,7 @@ export default function HomeScreen() {
     const bills = billsForMonth(data, ym).filter((b) => period === 'mes' || b.cycle === period);
     const range = period === 'mes' ? data.periods.mes : data.periods[period];
     const all = data.txs.filter((t) => inPeriod(t, period, ym, data.periods, data.settings));
-    const income = sum(all.filter((t) => t.type === 'CREDIT' && !(t.category_id && data.excluded.has(t.category_id))));
-    return { total, prevTotal, cats, bills, range, income, invest: investedIn(all) };
+    return { total, prevTotal, cats, bills, range, invest: investedIn(all) };
   }, [data, period, ym]);
 
   if (!data || !view) return <Loading />;
@@ -166,17 +165,14 @@ export default function HomeScreen() {
             accessibilityRole="button"
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 14 }}
           >
-            <Ionicons name="trending-up-outline" size={22} color={C.green} />
+            <Ionicons name="swap-horizontal" size={22} color={C.ink2} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>Você investiu</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>Para investimentos</Text>
               <Text style={{ fontSize: 12, color: C.muted }}>
-                {[
-                  view.invest.aporte && view.income ? `${Math.round(pct(view.invest.aporte, view.income))}% do que entrou` : null,
-                  view.invest.resgate ? `resgatou ${brl(view.invest.resgate)}` : null,
-                ].filter(Boolean).join(' · ') || 'Não conta como gasto'}
+                {view.invest.resgate ? `Voltou para a conta: ${brl(view.invest.resgate)}` : 'Transferência, não é gasto'}
               </Text>
             </View>
-            <Text style={{ fontSize: 17, fontWeight: '800', color: C.green }}>{brl(view.invest.aporte)}</Text>
+            <Text style={{ fontSize: 17, fontWeight: '800', color: C.ink }}>{brl(view.invest.aporte)}</Text>
             <Ionicons name="chevron-forward" size={16} color={C.faint} />
           </Pressable>
         </Card>

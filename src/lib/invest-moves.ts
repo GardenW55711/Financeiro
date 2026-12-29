@@ -34,6 +34,13 @@ const PLUGGY: Record<string, string> = {
   pension: 'Previdência',
 };
 
+/** De onde saiu e para onde foi, como numa transferência: "XP → Tesouro Direto". No resgate, o contrário. */
+export function moveRoute(type: 'DEBIT' | 'CREDIT', bank: string | null | undefined, detail: string | null | undefined): [string, string] {
+  const account = bank || 'Conta';
+  const target = detail || 'Investimentos';
+  return type === 'CREDIT' ? [target, account] : [account, target];
+}
+
 /** Pela descrição do extrato. Devolve o tipo ("Tesouro Direto", "CDB"...) ou null se não for investimento. */
 export function investmentByText(t: MoveInput): string | null {
   // Este é o nome de um título, não um pagamento de juros
