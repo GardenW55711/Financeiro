@@ -245,7 +245,7 @@ export default function InvestmentsScreen() {
               title="Ative os dados da bolsa"
               text="Com um token grátis da brapi, aparecem preço, P/L, P/VP, dividendos e preço justo das suas ações e FIIs. Toque para configurar em Ajustes."
               tone="info"
-              onPress={() => nav.navigate('Tabs', { screen: 'Ajustes' })}
+              onPress={() => nav.navigate('Ajustes')}
             />
           ) : null}
           {data.live.length ? (

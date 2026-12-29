@@ -1,5 +1,5 @@
 // Peças visuais reaproveitadas em todas as telas (como "blocos de Lego").
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, Switch, Text, TextInput,
   TextInputProps, View, ViewStyle,
@@ -255,6 +255,28 @@ export function Empty({ text }: { text: string }) {
   return (
     <View style={{ borderWidth: 1, borderStyle: 'dashed', borderColor: C.line, borderRadius: 16, padding: 18 }}>
       <Text style={{ textAlign: 'center', color: C.muted, fontSize: 13, lineHeight: 19 }}>{text}</Text>
+    </View>
+  );
+}
+
+/** Bloco que abre e fecha: mostra só o título até você tocar. */
+export function Collapse({ title, sub, open: initial = false, children }: { title: string; sub?: string; open?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(initial);
+  return (
+    <View style={{ gap: 12 }}>
+      <Pressable
+        onPress={() => setOpen(!open)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: 56 }]}
+      >
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>{title}</Text>
+          {sub ? <Text style={s.hint}>{sub}</Text> : null}
+        </View>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={C.faint} />
+      </Pressable>
+      {open ? children : null}
     </View>
   );
 }

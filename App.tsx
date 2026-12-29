@@ -35,7 +35,6 @@ const ICONS: Record<keyof TabParamList, [keyof typeof Ionicons.glyphMap, keyof t
   Lancamentos: ['list', 'list-outline'],
   ContasFixas: ['receipt', 'receipt-outline'],
   Calendario: ['calendar', 'calendar-outline'],
-  Ajustes: ['options', 'options-outline'],
 };
 
 function Tabs() {
@@ -52,11 +51,10 @@ function Tabs() {
       })}
     >
       <Tab.Screen name="Inicio" component={HomeScreen} options={{ title: 'Início' }} />
-      <Tab.Screen name="Carteira" component={InvestmentsScreen} options={{ title: 'Carteira' }} />
-      <Tab.Screen name="Lancamentos" component={TransactionsScreen} options={{ title: 'Lançamentos' }} />
+      <Tab.Screen name="Lancamentos" component={TransactionsScreen} options={{ title: 'Gastos' }} />
       <Tab.Screen name="ContasFixas" component={BillsScreen} options={{ title: 'Contas fixas' }} />
       <Tab.Screen name="Calendario" component={CalendarScreen} options={{ title: 'Calendário' }} />
-      <Tab.Screen name="Ajustes" component={SettingsScreen} options={{ title: 'Ajustes' }} />
+      <Tab.Screen name="Carteira" component={InvestmentsScreen} options={{ title: 'Carteira' }} />
     </Tab.Navigator>
   );
 }
@@ -96,6 +94,7 @@ export default function App() {
           <Stack.Screen name="Detalhe" component={TransactionDetailScreen} options={{ title: 'Lançamento' }} />
           <Stack.Screen name="ContaFixa" component={BillEditScreen} options={{ title: 'Conta fixa' }} />
           <Stack.Screen name="Bancos" component={AccountsScreen} options={{ title: 'Bancos e cartões' }} />
+          <Stack.Screen name="Ajustes" component={SettingsScreen} options={{ title: 'Ajustes' }} />
           <Stack.Screen name="Ativo" component={AssetScreen} options={{ title: 'Investimento' }} />
           <Stack.Screen name="Guia" component={GuideScreen} options={{ title: 'Guia de análise' }} />
           <Stack.Screen name="Calculadoras" component={CalculatorsScreen} options={{ title: 'Calculadoras' }} />

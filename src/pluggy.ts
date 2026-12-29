@@ -2,10 +2,12 @@
 // As chaves ficam no "cofre" do celular (SecureStore) e nunca no código.
 
 import * as SecureStore from 'expo-secure-store';
-import { applyTransferDetection, getItemIds, getSetting, replaceInvestments, setSetting, upsertAccount, upsertTransactions, TxBase } from './db';
+import { applyClassification, applyTransferDetection, getItemIds, getSetting, replaceInvestments, setSetting, upsertAccount, upsertTransactions, TxBase } from './db';
 import { Investment, mapInvestment } from './lib/investments';
 import { bankOfAccount, bankOfInvestment } from './lib/banks';
 import { digits } from './lib/transfers';
+import { cnaeDigits, findCnpj } from './lib/classify';
+import { lookupMerchants } from './cnpj';
 import { addDays, todayYmd } from './lib/dates';
 
 const BASE = 'https://api.pluggy.ai';
@@ -77,6 +79,10 @@ function mapTx(t: any, accountId: string): TxBase {
     receiver_doc: digits(t.paymentData?.receiver?.documentNumber?.value),
     counterpart: (t.type === 'CREDIT' ? t.paymentData?.payer?.name : t.paymentData?.receiver?.name) ?? null,
     same_owner: sameOwner(t) ? 1 : 0,
+    merchant_cnpj: findCnpj([t.merchant?.cnpj, t.type === 'CREDIT' ? null : t.paymentData?.receiver?.documentNumber?.value], `${t.description ?? ''} ${t.descriptionRaw ?? ''}`),
+    merchant_name: t.merchant?.businessName || t.merchant?.name || null,
+    cnae: cnaeDigits(t.merchant?.cnae),
+    mcc: t.creditCardMetadata?.payeeMCC ? String(t.creditCardMetadata.payeeMCC) : null,
   };
 }
 
@@ -142,7 +148,7 @@ async function fetchInvestments(itemId: string, bankName: string, apiKey: string
   return out;
 }
 
-export type SyncResult = { accounts: number; newTx: number; investments: number; transfers: number; warnings: string[] };
+export type SyncResult = { accounts: number; newTx: number; investments: number; transfers: number; classified: number; warnings: string[] };
 
 export async function syncAll(): Promise<SyncResult> {
   const itemIds = await getItemIds();
@@ -150,9 +156,9 @@ export async function syncAll(): Promise<SyncResult> {
   const apiKey = await auth();
   const last = await getSetting('last_sync_date');
   // Primeira vez: 6 meses para trás. Depois: desde 10 dias antes da última sincronização.
-  // Na primeira sincronização desta versão, busca 6 meses de novo para pegar os dados de CPF
-  // de quem pagou/recebeu (usados para reconhecer transferências entre suas contas).
-  const refetched = await getSetting('refetch_transfer_data');
+  // Na primeira sincronização desta versão, busca 6 meses de novo para pegar o CNPJ e o tipo
+  // de loja de cada compra (usados para classificar sozinho).
+  const refetched = await getSetting('refetch_merchant_data');
   const from = last && refetched ? addDays(last, -10) : addDays(todayYmd(), -180);
   const warnings: string[] = [];
   let accounts = 0;
@@ -220,9 +226,18 @@ export async function syncAll(): Promise<SyncResult> {
     warnings.push(`Não deu para reconhecer as transferências entre contas agora (${String(e?.message ?? e).slice(0, 80)}).`);
   }
 
-  await setSetting('refetch_transfer_data', '1');
+  // Descobre o ramo das lojas pelo CNPJ e classifica os gastos
+  let classified = 0;
+  try {
+    await lookupMerchants();
+    classified = await applyClassification();
+  } catch (e: any) {
+    warnings.push(`Não deu para classificar os gastos agora (${String(e?.message ?? e).slice(0, 80)}).`);
+  }
+
+  await setSetting('refetch_merchant_data', '1');
   await setSetting('last_sync_date', todayYmd());
   await setSetting('last_sync_at', new Date().toISOString());
   await setSetting('last_sync_warnings', JSON.stringify(warnings));
-  return { accounts, newTx, investments, transfers, warnings };
+  return { accounts, newTx, investments, transfers, classified, warnings };
 }

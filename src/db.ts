@@ -3,9 +3,10 @@
 
 import * as SQLite from 'expo-sqlite';
 import { Category, DEFAULT_CATEGORIES, guessCategory, matchRule, Rule } from './lib/categories';
+import { classify, Classified } from './lib/classify';
 import { Bill, BillManual } from './lib/bills';
 import { DEFAULT_PAY_SETTINGS, PaySettings } from './lib/paydays';
-import { rulePattern } from './lib/format';
+import { normalize, rulePattern } from './lib/format';
 import { Investment } from './lib/investments';
 import { detectTransfers, guessOwnDocs, TransferReason } from './lib/transfers';
 
@@ -67,27 +68,33 @@ async function init(): Promise<SQLite.SQLiteDatabase> {
   for (const [c, t] of extra) if (!have.has(c)) await db.execAsync(`ALTER TABLE investments ADD COLUMN ${c} ${t}`);
   // Colunas para reconhecer transferências entre suas contas
   const txCols = new Set((await db.getAllAsync<{ name: string }>('PRAGMA table_info(transactions)')).map((c) => c.name));
-  for (const [c, t] of [['payer_doc', 'TEXT'], ['receiver_doc', 'TEXT'], ['counterpart', 'TEXT'], ['same_owner', 'INTEGER']] as const) {
+  for (const [c, t] of [['payer_doc', 'TEXT'], ['receiver_doc', 'TEXT'], ['counterpart', 'TEXT'], ['same_owner', 'INTEGER'],
+    // pistas da loja, usadas para classificar sozinho
+    ['merchant_cnpj', 'TEXT'], ['merchant_name', 'TEXT'], ['cnae', 'TEXT'], ['mcc', 'TEXT']] as const) {
     if (!txCols.has(c)) await db.execAsync(`ALTER TABLE transactions ADD COLUMN ${c} ${t}`);
   }
   const metaCols = new Set((await db.getAllAsync<{ name: string }>('PRAGMA table_info(tx_meta)')).map((c) => c.name));
   // manual_cat = 1 quando VOCÊ escolheu a categoria (o app não troca mais sozinho)
   // transfer_reason = por que o app achou que é transferência entre suas contas
-  for (const [c, t] of [['manual_cat', 'INTEGER NOT NULL DEFAULT 0'], ['transfer_reason', 'TEXT']] as const) {
+  // cat_source / cat_detail = de onde veio a categoria automática e o tipo de loja
+  for (const [c, t] of [['manual_cat', 'INTEGER NOT NULL DEFAULT 0'], ['transfer_reason', 'TEXT'],
+    ['cat_source', 'TEXT'], ['cat_detail', 'TEXT']] as const) {
     if (!metaCols.has(c)) await db.execAsync(`ALTER TABLE tx_meta ADD COLUMN ${c} ${t}`);
   }
-  await db.runAsync(
-    `INSERT OR IGNORE INTO categories (id, name, color, excluded, sort) VALUES ('transferencia', 'Entre minhas contas', '#9AA0A6', 1, 91)`,
-  );
+  // Cadastro público das lojas (consultado uma vez por CNPJ e guardado aqui)
+  await db.execAsync(`CREATE TABLE IF NOT EXISTS merchants (
+    cnpj TEXT PRIMARY KEY NOT NULL, name TEXT, cnae TEXT, activity TEXT, fetched_at TEXT NOT NULL)`);
   await db.execAsync('CREATE TABLE IF NOT EXISTS market_cache (symbol TEXT PRIMARY KEY NOT NULL, json TEXT NOT NULL, fetched_at TEXT NOT NULL)');
 
-  const row = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM categories');
-  if (!row || row.n === 0) {
-    for (const c of DEFAULT_CATEGORIES) {
-      await db.runAsync('INSERT INTO categories (id, name, color, excluded, sort) VALUES (?, ?, ?, ?, ?)', [
-        c.id, c.name, c.color, c.excluded, c.sort,
-      ]);
-    }
+  // Garante as categorias padrão, em instalação nova ou antiga (sem repetir se você já criou uma com o mesmo nome)
+  const existing = await db.getAllAsync<{ id: string; name: string }>('SELECT id, name FROM categories');
+  const ids = new Set(existing.map((c) => c.id));
+  const names = new Set(existing.map((c) => normalize(c.name)));
+  for (const c of DEFAULT_CATEGORIES) {
+    if (ids.has(c.id) || names.has(normalize(c.name))) continue;
+    await db.runAsync('INSERT OR IGNORE INTO categories (id, name, color, excluded, sort) VALUES (?, ?, ?, ?, ?)', [
+      c.id, c.name, c.color, c.excluded, c.sort,
+    ]);
   }
   return db;
 }
@@ -286,10 +293,20 @@ export type Tx = {
   same_owner?: number | null;
   manual_cat?: number;
   transfer_reason?: string | null;
+  merchant_cnpj?: string | null;
+  merchant_name?: string | null;
+  cnae?: string | null;
+  mcc?: string | null;
+  cat_source?: string | null;
+  cat_detail?: string | null;
+  company?: string | null; // nome da loja no cadastro público
+  company_cnae?: string | null;
+  activity?: string | null; // ramo de atividade da loja, por extenso
 };
 
 export type TxBase = Pick<Tx, 'id' | 'account_id' | 'date' | 'description' | 'amount' | 'type' | 'pluggy_category' |
-  'installment_number' | 'total_installments' | 'source' | 'payer_doc' | 'receiver_doc' | 'counterpart' | 'same_owner'>;
+  'installment_number' | 'total_installments' | 'source' | 'payer_doc' | 'receiver_doc' | 'counterpart' | 'same_owner' |
+  'merchant_cnpj' | 'merchant_name' | 'cnae' | 'mcc'>;
 
 export function parseTags(json: string | null | undefined): string[] {
   try {
@@ -305,23 +322,30 @@ export async function upsertTransactions(list: TxBase[]): Promise<number> {
   if (!list.length) return 0;
   const db = await getDb();
   const rules = await listRules();
+  const cats = await listCategories();
   let created = 0;
   await db.withTransactionAsync(async () => {
     for (const t of list) {
       await db.runAsync(
         `INSERT OR REPLACE INTO transactions (id, account_id, date, description, amount, type, pluggy_category,
-          installment_number, total_installments, source, payer_doc, receiver_doc, counterpart, same_owner)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          installment_number, total_installments, source, payer_doc, receiver_doc, counterpart, same_owner,
+          merchant_cnpj, merchant_name, cnae, mcc)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [t.id, t.account_id, t.date, t.description, t.amount, t.type, t.pluggy_category,
           t.installment_number, t.total_installments, t.source, t.payer_doc ?? null, t.receiver_doc ?? null,
-          t.counterpart ?? null, t.same_owner ?? null],
+          t.counterpart ?? null, t.same_owner ?? null, t.merchant_cnpj ?? null, t.merchant_name ?? null, t.cnae ?? null, t.mcc ?? null],
       );
       const meta = await db.getFirstAsync<{ tx_id: string }>('SELECT tx_id FROM tx_meta WHERE tx_id = ?', [t.id]);
       if (!meta) {
         created++;
         const rule = matchRule(rules, t.description);
-        const cat = rule?.category_id ?? (t.type === 'DEBIT' ? guessCategory(t.pluggy_category, t.description) : null);
-        await db.runAsync('INSERT INTO tx_meta (tx_id, category_id, tags, manual_cat) VALUES (?, ?, ?, ?)', [t.id, cat, rule?.tags ?? '[]', rule ? 1 : 0]);
+        const auto = !rule?.category_id && t.type === 'DEBIT'
+          ? toOwnCategory(classify({ description: t.description, pluggyCategory: t.pluggy_category, cnae: t.cnae, mcc: t.mcc }), cats)
+          : null;
+        await db.runAsync(
+          'INSERT INTO tx_meta (tx_id, category_id, tags, manual_cat, cat_source, cat_detail) VALUES (?, ?, ?, ?, ?, ?)',
+          [t.id, rule?.category_id ?? auto?.category ?? null, rule?.tags ?? '[]', rule ? 1 : 0, auto?.source ?? null, auto?.detail ?? null],
+        );
       }
     }
   });
@@ -340,8 +364,9 @@ export async function listTransactions(f: TxFilter): Promise<Tx[]> {
   }
   return db.getAllAsync<Tx>(
     `SELECT t.*, m.category_id, COALESCE(m.tags, '[]') AS tags, m.note, m.display_name, m.cycle_override,
-       COALESCE(m.manual_cat, 0) AS manual_cat, m.transfer_reason
-     FROM transactions t LEFT JOIN tx_meta m ON m.tx_id = t.id
+       COALESCE(m.manual_cat, 0) AS manual_cat, m.transfer_reason, m.cat_source, m.cat_detail,
+       mc.name AS company, mc.cnae AS company_cnae, mc.activity
+     FROM transactions t LEFT JOIN tx_meta m ON m.tx_id = t.id LEFT JOIN merchants mc ON mc.cnpj = t.merchant_cnpj
      WHERE ${where} ORDER BY t.date DESC, t.id`,
     params,
   );
@@ -351,8 +376,9 @@ export async function getTransaction(id: string): Promise<Tx | null> {
   const db = await getDb();
   return db.getFirstAsync<Tx>(
     `SELECT t.*, m.category_id, COALESCE(m.tags, '[]') AS tags, m.note, m.display_name, m.cycle_override,
-       COALESCE(m.manual_cat, 0) AS manual_cat, m.transfer_reason
-     FROM transactions t LEFT JOIN tx_meta m ON m.tx_id = t.id WHERE t.id = ?`,
+       COALESCE(m.manual_cat, 0) AS manual_cat, m.transfer_reason, m.cat_source, m.cat_detail,
+       mc.name AS company, mc.cnae AS company_cnae, mc.activity
+     FROM transactions t LEFT JOIN tx_meta m ON m.tx_id = t.id LEFT JOIN merchants mc ON mc.cnpj = t.merchant_cnpj WHERE t.id = ?`,
     [id],
   );
 }
@@ -362,15 +388,18 @@ export type TxMeta = { category_id: string | null; tags: string[]; note: string 
 /** Salva o que você editou. Se a categoria mudou, ela vira "sua" e o app não troca mais sozinho. */
 export async function saveMeta(txId: string, m: TxMeta): Promise<void> {
   const db = await getDb();
-  const prev = await db.getFirstAsync<{ category_id: string | null; manual_cat: number; transfer_reason: string | null }>(
-    'SELECT category_id, COALESCE(manual_cat, 0) AS manual_cat, transfer_reason FROM tx_meta WHERE tx_id = ?', [txId]);
+  const prev = await db.getFirstAsync<{
+    category_id: string | null; manual_cat: number; transfer_reason: string | null; cat_source: string | null; cat_detail: string | null;
+  }>(
+    'SELECT category_id, COALESCE(manual_cat, 0) AS manual_cat, transfer_reason, cat_source, cat_detail FROM tx_meta WHERE tx_id = ?', [txId]);
   const changed = (prev?.category_id ?? null) !== m.category_id;
   const manualCat = changed ? 1 : prev?.manual_cat ?? 0;
   await db.runAsync(
-    `INSERT OR REPLACE INTO tx_meta (tx_id, category_id, tags, note, display_name, cycle_override, manual_cat, transfer_reason)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT OR REPLACE INTO tx_meta (tx_id, category_id, tags, note, display_name, cycle_override, manual_cat, transfer_reason,
+       cat_source, cat_detail)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [txId, m.category_id, JSON.stringify(m.tags), m.note, m.display_name, m.cycle_override, manualCat,
-      changed ? null : prev?.transfer_reason ?? null],
+      changed ? null : prev?.transfer_reason ?? null, changed ? null : prev?.cat_source ?? null, changed ? null : prev?.cat_detail ?? null],
   );
 }
 
@@ -434,13 +463,14 @@ export async function applyTransferDetection(): Promise<number> {
         if (r.category_id === 'transferencia' && r.transfer_reason === reason) continue;
         await db.runAsync(
           `INSERT INTO tx_meta (tx_id, category_id, tags, transfer_reason) VALUES (?, 'transferencia', '[]', ?)
-           ON CONFLICT(tx_id) DO UPDATE SET category_id = 'transferencia', transfer_reason = excluded.transfer_reason`,
+           ON CONFLICT(tx_id) DO UPDATE SET category_id = 'transferencia', transfer_reason = excluded.transfer_reason,
+             cat_source = NULL, cat_detail = NULL`,
           [r.id, reason],
         );
       } else if (r.transfer_reason && r.category_id === 'transferencia') {
-        // Tinha sido marcado pelo app, mas não é mais (ex.: você tirou seu nome dos Ajustes)
-        const cat = r.type === 'DEBIT' ? guessCategory(r.pluggy_category, r.description) : null;
-        await db.runAsync('UPDATE tx_meta SET category_id = ?, transfer_reason = NULL WHERE tx_id = ?', [cat === 'transferencia' ? null : cat, r.id]);
+        // Tinha sido marcado pelo app, mas não é mais (ex.: você tirou seu nome dos Ajustes).
+        // Fica sem categoria aqui; quem escolhe a nova é o applyClassification, chamado em seguida.
+        await db.runAsync('UPDATE tx_meta SET category_id = NULL, transfer_reason = NULL WHERE tx_id = ?', [r.id]);
       }
     }
   });
@@ -452,9 +482,83 @@ export async function markNotTransfer(txId: string, categoryId: string | null): 
   const db = await getDb();
   await db.runAsync(
     `INSERT INTO tx_meta (tx_id, category_id, tags, manual_cat, transfer_reason) VALUES (?, ?, '[]', 1, NULL)
-     ON CONFLICT(tx_id) DO UPDATE SET category_id = excluded.category_id, manual_cat = 1, transfer_reason = NULL`,
+     ON CONFLICT(tx_id) DO UPDATE SET category_id = excluded.category_id, manual_cat = 1, transfer_reason = NULL,
+       cat_source = NULL, cat_detail = NULL`,
     [txId, categoryId],
   );
+}
+
+// ---------- Classificação automática ----------
+
+/** Troca o id padrão pelo da sua categoria, quando você já tinha criado uma com o mesmo nome. */
+function toOwnCategory(c: Classified | null, cats: Category[]): Classified | null {
+  if (!c || cats.some((x) => x.id === c.category)) return c;
+  const name = normalize(DEFAULT_CATEGORIES.find((d) => d.id === c.category)?.name ?? '');
+  const own = cats.find((x) => normalize(x.name) === name);
+  return own ? { ...c, category: own.id } : null;
+}
+
+export type Merchant = { cnpj: string; name: string | null; cnae: string | null; activity: string | null };
+
+/** CNPJs que apareceram nos gastos e ainda não foram consultados (os que falharam voltam depois de 30 dias). */
+export async function cnpjsToLookup(limit: number): Promise<string[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ cnpj: string }>(
+    `SELECT t.merchant_cnpj AS cnpj, MAX(t.date) AS last FROM transactions t LEFT JOIN merchants mc ON mc.cnpj = t.merchant_cnpj
+     WHERE t.type = 'DEBIT' AND t.merchant_cnpj IS NOT NULL
+       AND (mc.cnpj IS NULL OR (mc.cnae IS NULL AND mc.fetched_at < datetime('now', '-30 days')))
+     GROUP BY t.merchant_cnpj ORDER BY last DESC LIMIT ?`, [limit]);
+  return rows.map((r) => r.cnpj);
+}
+
+export async function saveMerchant(m: Merchant): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(`INSERT OR REPLACE INTO merchants (cnpj, name, cnae, activity, fetched_at) VALUES (?, ?, ?, ?, datetime('now'))`,
+    [m.cnpj, m.name, m.cnae, m.activity]);
+}
+
+/**
+ * Classifica os gastos usando todas as pistas (CNPJ, tipo de loja, banco, descrição).
+ * Só mexe no que o próprio app escolheu ou no que está sem categoria. Devolve quantos mudaram.
+ */
+export async function applyClassification(): Promise<number> {
+  const db = await getDb();
+  const cats = await listCategories();
+  const rows = await db.getAllAsync<{
+    id: string; description: string; pluggy_category: string | null; mcc: string | null; cnae: string | null;
+    category_id: string | null; cat_source: string | null; cat_detail: string | null;
+  }>(
+    `SELECT t.id, t.description, t.pluggy_category, t.mcc, COALESCE(t.cnae, mc.cnae) AS cnae,
+       m.category_id, m.cat_source, m.cat_detail
+     FROM transactions t LEFT JOIN tx_meta m ON m.tx_id = t.id LEFT JOIN merchants mc ON mc.cnpj = t.merchant_cnpj
+     WHERE t.source = 'pluggy' AND t.type = 'DEBIT' AND COALESCE(m.manual_cat, 0) = 0 AND m.transfer_reason IS NULL`,
+  );
+  let changed = 0;
+  await db.withTransactionAsync(async () => {
+    for (const r of rows) {
+      // Versões antigas não anotavam quem escolheu a categoria. Se ela é diferente da que o app
+      // teria sugerido, foi você: não mexo.
+      const mine = r.category_id && !r.cat_source && r.category_id !== guessCategory(r.pluggy_category, r.description);
+      if (mine) continue;
+      const c = toOwnCategory(classify({ description: r.description, pluggyCategory: r.pluggy_category, cnae: r.cnae, mcc: r.mcc }), cats);
+      if (!c || (c.category === r.category_id && c.source === r.cat_source && c.detail === r.cat_detail)) continue;
+      if (c.category !== r.category_id) changed++;
+      await db.runAsync(
+        `INSERT INTO tx_meta (tx_id, category_id, tags, cat_source, cat_detail) VALUES (?, ?, '[]', ?, ?)
+         ON CONFLICT(tx_id) DO UPDATE SET category_id = excluded.category_id, cat_source = excluded.cat_source, cat_detail = excluded.cat_detail`,
+        [r.id, c.category, c.source, c.detail],
+      );
+    }
+  });
+  return changed;
+}
+
+/** "Não é transferência minha": volta a ser gasto comum e já sai com a melhor sugestão de categoria. */
+export async function undoTransfer(tx: Tx): Promise<void> {
+  const c = tx.type === 'DEBIT'
+    ? toOwnCategory(classify({ description: tx.description, pluggyCategory: tx.pluggy_category, cnae: tx.cnae ?? tx.company_cnae, mcc: tx.mcc }), await listCategories())
+    : null;
+  await markNotTransfer(tx.id, c && c.category !== 'transferencia' ? c.category : null);
 }
 
 export async function insertManual(t: Omit<TxBase, 'id' | 'source' | 'pluggy_category' | 'installment_number' | 'total_installments'>): Promise<string> {
@@ -495,7 +599,7 @@ export async function listRules(): Promise<Rule[]> {
   return db.getAllAsync<Rule>('SELECT * FROM rules ORDER BY id DESC');
 }
 
-/** Cria a regra e já aplica nos lançamentos parecidos que ainda estão sem categoria. */
+/** Cria a regra e já aplica nos lançamentos parecidos que você não classificou à mão. */
 export async function addRuleFrom(description: string, categoryId: string | null, tags: string[]): Promise<number> {
   const db = await getDb();
   const pattern = rulePattern(description);
@@ -504,14 +608,16 @@ export async function addRuleFrom(description: string, categoryId: string | null
   await db.runAsync('INSERT INTO rules (pattern, category_id, tags) VALUES (?, ?, ?)', [pattern, categoryId, JSON.stringify(tags)]);
   const rows = await db.getAllAsync<{ id: string; description: string }>(
     `SELECT t.id, t.description FROM transactions t LEFT JOIN tx_meta m ON m.tx_id = t.id
-     WHERE m.category_id IS NULL AND t.type = 'DEBIT'`,
+     WHERE COALESCE(m.manual_cat, 0) = 0 AND m.transfer_reason IS NULL AND t.type = 'DEBIT'
+       AND (m.category_id IS NULL OR m.cat_source IS NOT NULL)`,
   );
   let n = 0;
   for (const r of rows) {
     if (rulePattern(r.description).includes(pattern)) {
       await db.runAsync(
         `INSERT INTO tx_meta (tx_id, category_id, tags, manual_cat) VALUES (?, ?, ?, 1)
-         ON CONFLICT(tx_id) DO UPDATE SET category_id = excluded.category_id, tags = excluded.tags, manual_cat = 1`,
+         ON CONFLICT(tx_id) DO UPDATE SET category_id = excluded.category_id, tags = excluded.tags, manual_cat = 1,
+           cat_source = NULL, cat_detail = NULL`,
         [r.id, categoryId, JSON.stringify(tags)],
       );
       n++;
@@ -580,5 +686,6 @@ export async function wipeAll(): Promise<void> {
   await db.execAsync(`
     DELETE FROM transactions; DELETE FROM tx_meta; DELETE FROM accounts; DELETE FROM rules;
     DELETE FROM bills; DELETE FROM bill_manual; DELETE FROM settings; DELETE FROM investments; DELETE FROM account_alias; DELETE FROM market_cache;
+    DELETE FROM merchants;
   `);
 }

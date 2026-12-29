@@ -204,3 +204,44 @@ test('transferências entre minhas contas', () => {
   assert.equal(mentionsName('Pix para EDER', ['Eder Almeida']), false);
   assert.deepEqual(guessOwnDocs([1, 2, 3].map(() => ({ type: 'DEBIT' as const, payer_doc: me, receiver_doc: null }))), [me]);
 });
+
+import { classify, cleanCnpj, cnaeDigits, findCnpj } from '../src/lib/classify';
+
+test('classificação: CNPJ ganha do MCC, que ganha da descrição', () => {
+  const oficina = classify({ description: 'PG *JOAO SILVA', cnae: '4520001' })!;
+  assert.deepEqual(oficina, { category: 'veiculo', source: 'cnpj', detail: 'Oficina e manutenção' });
+  assert.equal(classify({ description: 'X', cnae: '4530703', mcc: '5812' })!.source, 'cnpj');
+  assert.equal(classify({ description: 'SUPERMERCADO X', mcc: '7538' })!.category, 'veiculo');
+  // CNAE que não diz o que foi comprado (intermediador) cai para a próxima pista
+  assert.equal(classify({ description: 'X', cnae: '6619399', mcc: '5541' })!.category, 'transporte');
+  assert.equal(classify({ description: 'X', cnae: '4771704' })!.detail, 'Pet e veterinário');
+  assert.equal(classify({ description: 'X', cnae: '4771701' })!.category, 'saude');
+  assert.equal(classify({ description: 'X', mcc: '742' })!.detail, 'Pet e veterinário');
+});
+
+test('classificação: descrição e categoria do banco', () => {
+  const cat = (d: string, p: string | null = null) => classify({ description: d, pluggyCategory: p })?.category ?? null;
+  assert.equal(cat('AUTO CENTER BARRA'), 'veiculo');
+  assert.equal(cat('MP *OFICINADOZE'), 'veiculo');
+  assert.equal(cat('BORRACHARIA DO ZE'), 'veiculo');
+  assert.equal(cat('AUTO POSTO CENTRAL'), 'transporte');
+  assert.equal(cat('LOJA 12', 'Vehicle maintenance'), 'veiculo');
+  assert.equal(cat('COMPRA', 'Tolls and in-vehicle payment'), 'transporte');
+  assert.equal(cat('MERCADOLIVRE*VENDEDOR'), 'compras');
+  assert.equal(cat('MERCADO LIVRE'), 'compras');
+  assert.equal(cat('MERCADO PAGO *FULANO'), null);
+  assert.equal(cat('MERCADO BOM PRECO'), 'alimentacao');
+  assert.equal(cat('PIX ENVIADO MARIA'), null);
+  assert.equal(classify({ description: 'PAGAMENTO FATURA', cnae: '4520001' })!.category, 'fatura');
+});
+
+test('CNPJ: validação e busca, sem confundir com CPF', () => {
+  assert.equal(cleanCnpj('00.000.000/0001-91'), '00000000000191');
+  assert.equal(cleanCnpj('00.000.000/0001-92'), null);
+  assert.equal(cleanCnpj('12.ABC.345/01DE-35'), '12ABC34501DE35');
+  assert.equal(cleanCnpj('529.982.247-25'), null);
+  assert.equal(findCnpj([null, '52998224725'], 'PIX ENVIADO'), null);
+  assert.equal(findCnpj([null], 'PIX LOJA 00.000.000/0001-91 BARRA'), '00000000000191');
+  assert.equal(cnaeDigits(111301), '0111301');
+  assert.equal(cnaeDigits(0), null);
+});

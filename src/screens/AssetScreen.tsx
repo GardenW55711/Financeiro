@@ -98,7 +98,7 @@ export default function AssetScreen() {
         />
         <PrimaryButton title="Analisar" onPress={() => typed.length >= 5 && setSymbol(typed)} disabled={typed.length < 5} />
         {!hasToken ? (
-          <Notice title="Precisa do token da brapi" text="É grátis. Toque para configurar em Ajustes." tone="info" onPress={() => nav.navigate('Tabs', { screen: 'Ajustes' })} />
+          <Notice title="Precisa do token da brapi" text="É grátis. Toque para configurar em Ajustes." tone="info" onPress={() => nav.navigate('Ajustes')} />
         ) : null}
       </Screen>
     );
@@ -158,7 +158,7 @@ export default function AssetScreen() {
         <>
           <H2>Indicadores de {symbol}</H2>
           {qError ? (
-            <Notice title="Sem dados da bolsa" text={qError} tone="info" onPress={!hasToken ? () => nav.navigate('Tabs', { screen: 'Ajustes' }) : undefined} />
+            <Notice title="Sem dados da bolsa" text={qError} tone="info" onPress={!hasToken ? () => nav.navigate('Ajustes') : undefined} />
           ) : null}
           {quote && analysis ? (
             <>

@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Card, Chip, Empty, IconButton, Loading, MonthNav, Notice, RowDivider, Screen, Title } from '../components/ui';
+import { Card, Chip, Empty, IconButton, Loading, MonthNav, RowDivider, Screen, Title } from '../components/ui';
 import { C } from '../theme';
 import { TabParamList, useNav } from '../navigation';
 import { Account, accountLabel, listAccounts, listCategories, listTransactions, parseTags, Tx } from '../db';
@@ -17,6 +17,7 @@ export default function TransactionsScreen() {
   const [cat, setCat] = useState<string | null>(null);
   const [acc, setAcc] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
   const [txs, setTxs] = useState<Tx[] | null>(null);
   const [cats, setCats] = useState<Category[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -48,7 +49,7 @@ export default function TransactionsScreen() {
     if (!txs) return [];
     const q = normalize(search);
     return txs.filter((t) => {
-      if (acc && t.account_id !== acc) return false;
+      if (acc && (t.account_id ?? 'manual') !== acc) return false;
       if (cat === 'none' && (t.category_id || t.type !== 'DEBIT')) return false;
       if (cat && cat !== 'none' && t.category_id !== cat) return false;
       if (q) {
@@ -68,12 +69,15 @@ export default function TransactionsScreen() {
   if (!txs) return <Loading />;
 
   const noneCount = txs.filter((t) => t.type === 'DEBIT' && !t.category_id).length;
+  const accSel = acc ? accById.get(acc) : undefined;
+  const accLabel = accSel ? `${accSel.bank_name ?? ''} ${accountLabel(accSel)}`.trim() : 'Lançados à mão';
+  const filteredTotal = filtered.filter((t) => t.type === 'DEBIT').reduce((a, t) => a + Math.abs(t.amount), 0);
   const usedCats = cats.filter((c) => txs.some((t) => t.category_id === c.id));
 
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-        <Title>Lançamentos</Title>
+        <Title>Gastos</Title>
         <IconButton name="add" label="Adicionar gasto manual" filled onPress={() => nav.navigate('Detalhe', {})} />
       </View>
       <MonthNav ym={ym} onChange={setYm} />
@@ -83,26 +87,36 @@ export default function TransactionsScreen() {
         <TextInput
           value={search}
           onChangeText={setSearch}
-          placeholder="Buscar por nome, tag ou observação"
+          placeholder="Buscar"
           placeholderTextColor={C.faint}
           accessibilityLabel="Buscar lançamentos"
           style={{ flex: 1, fontSize: 15, color: C.ink, minHeight: 44 }}
         />
+        <Pressable onPress={() => setShowFilters(!showFilters)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Filtros" accessibilityState={{ expanded: showFilters }}>
+          <Ionicons name={showFilters ? 'close' : 'filter'} size={20} color={cat || acc ? C.green : C.ink2} />
+        </Pressable>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
-        <Chip label="Todos" active={!cat && !acc} onPress={() => { setCat(null); setAcc(null); }} />
-        {noneCount > 0 ? <Chip label={`Sem categoria · ${noneCount}`} dashed active={cat === 'none'} onPress={() => setCat(cat === 'none' ? null : 'none')} /> : null}
-        {accounts.map((a) => (
-          <Chip key={a.id} label={accountLabel(a)} active={acc === a.id} onPress={() => setAcc(acc === a.id ? null : a.id)} />
-        ))}
-        {usedCats.map((c) => (
-          <Chip key={c.id} label={c.name} color={c.color} active={cat === c.id} onPress={() => setCat(cat === c.id ? null : c.id)} />
-        ))}
-      </ScrollView>
+      {showFilters ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {accounts.map((a) => (
+            <Chip key={a.id} label={`${a.bank_name ?? ''} ${accountLabel(a)}`.trim()} active={acc === a.id} onPress={() => setAcc(acc === a.id ? null : a.id)} />
+          ))}
+          {usedCats.map((c) => (
+            <Chip key={c.id} label={c.name} color={c.color} active={cat === c.id} onPress={() => setCat(cat === c.id ? null : c.id)} />
+          ))}
+        </View>
+      ) : null}
 
-      {noneCount > 0 && cat !== 'none' ? (
-        <Notice title={`${noneCount} gasto(s) sem categoria`} text="Toque para ver só esses e classificar." onPress={() => setCat('none')} />
+      {cat || acc || noneCount > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          {cat && cat !== 'none' && !showFilters ? <Chip label={`${catById.get(cat)?.name ?? 'Categoria'}  ✕`} active onPress={() => setCat(null)} /> : null}
+          {acc && !showFilters ? <Chip label={`${accLabel}  ✕`} active onPress={() => setAcc(null)} /> : null}
+          {noneCount > 0 && (!cat || cat === 'none') ? (
+            <Chip label={cat === 'none' ? 'Sem categoria  ✕' : `${noneCount} sem categoria`} dashed active={cat === 'none'} onPress={() => setCat(cat === 'none' ? null : 'none')} />
+          ) : null}
+          {cat || acc ? <Text style={{ marginLeft: 'auto', fontSize: 15, fontWeight: '800', color: C.ink }}>{brl(filteredTotal)}</Text> : null}
+        </View>
       ) : null}
 
       {groups.length === 0 ? <Empty text={txs.length ? 'Nada encontrado com esses filtros.' : 'Nenhum lançamento neste mês. Sincronize no Início ou adicione um gasto no botão +.'} /> : null}
@@ -119,15 +133,13 @@ export default function TransactionsScreen() {
             <Card pad={false}>
               {list.map((t, i) => {
                 const c = t.category_id ? catById.get(t.category_id) : undefined;
-                const a = t.account_id ? accById.get(t.account_id) : undefined;
-                const tags = parseTags(t.tags);
                 const isMove = t.category_id === 'transferencia';
                 const isIn = t.type === 'CREDIT' && !isMove;
                 const none = !c && !isIn;
                 return (
                   <View key={t.id}>
                     {i > 0 ? <RowDivider /> : null}
-                    <Pressable onPress={() => nav.navigate('Detalhe', { id: t.id })} style={{ flexDirection: 'row', gap: 12, padding: 14, alignItems: 'flex-start' }}>
+                    <Pressable onPress={() => nav.navigate('Detalhe', { id: t.id })} style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 14, paddingVertical: 12, alignItems: 'center' }}>
                       <View style={{
                         width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
                         backgroundColor: isIn ? C.greenSoft : none ? C.warnSoft : `${c?.color ?? C.faint}22`,
@@ -137,21 +149,12 @@ export default function TransactionsScreen() {
                           {isMove ? '⇄' : isIn ? '+' : (c?.name ?? '?').charAt(0)}
                         </Text>
                       </View>
-                      <View style={{ flex: 1, gap: 5, minWidth: 0 }}>
+                      <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
                         <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '700', color: C.ink }}>{t.display_name || t.description}</Text>
-                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                          <Text style={{ fontSize: 11, fontWeight: '800', color: none ? C.warnDark : C.ink2 }}>
-                            {isMove ? 'Entre minhas contas' : isIn ? 'Entrada' : c?.name ?? 'Sem categoria'}
-                          </Text>
-                          {tags.map((tg) => (
-                            <Text key={tg} style={{ fontSize: 11, fontWeight: '700', color: C.ink2, backgroundColor: C.track, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 9 }}>{tg}</Text>
-                          ))}
-                          <Text style={{ fontSize: 12, color: C.muted }}>{a ? accountLabel(a) : 'Manual'}</Text>
-                          {t.total_installments && t.total_installments > 1 ? (
-                            <Text style={{ fontSize: 11, color: C.muted }}>Parcela {t.installment_number}/{t.total_installments}</Text>
-                          ) : null}
-                        </View>
-                        {t.note ? <Text style={{ fontSize: 12, color: C.ink2, fontStyle: 'italic' }}>“{t.note}”</Text> : null}
+                        <Text numberOfLines={1} style={{ fontSize: 12, color: none ? C.warnDark : C.muted }}>
+                          {isMove ? 'Entre minhas contas' : isIn ? 'Entrada' : (cat && t.cat_detail) || c?.name || 'Sem categoria'}
+                          {t.total_installments && t.total_installments > 1 ? ` · ${t.installment_number}/${t.total_installments}` : ''}
+                        </Text>
                       </View>
                       <Text style={{ fontSize: 15, fontWeight: '800', color: isMove ? C.faint : isIn ? C.green : C.ink }}>
                         {t.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(t.amount))}

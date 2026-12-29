@@ -43,6 +43,18 @@ Observações:
 - A autorização vale **1 ano**. Quando vencer, o app avisa, e basta refazer o passo 2.
 - Cartões de benefício (como Ticket) podem não estar disponíveis na Pluggy. Nesse caso, use o botão **+** em Lançamentos para registrar à mão.
 
+## Como o app classifica os gastos
+
+Ele usa a primeira pista que servir, nesta ordem:
+
+1. o que você mandou lembrar ("Lembrar para os próximos");
+2. o ramo de atividade (CNAE) do CNPJ da loja, quando a Pluggy informa o CNPJ;
+3. o tipo de loja que a maquininha informa (MCC);
+4. palavras da descrição e a categoria sugerida pela Pluggy.
+
+O que você classifica à mão nunca é trocado. Para descobrir o ramo, o app envia **só o CNPJ da loja** para a BrasilAPI.
+Dá para desligar em *Ajustes → Classificação automática*.
+
 ## Para desenvolver
 
 Requisitos: Node.js 20+, e para rodar no celular o app **Expo Go** ou um emulador Android.
@@ -64,7 +76,9 @@ src/pluggy.ts           conexão com a API da Pluggy
 src/data.ts             junta os dados de um mês para as telas
 src/lib/paydays.ts      5º dia útil, dia 20, feriados e ciclos
 src/lib/bills.ts        contas fixas: vencimento e "já foi paga?"
-src/lib/categories.ts   categorias padrão, sugestão automática e regras
+src/lib/categories.ts   categorias padrão e regras
+src/lib/classify.ts     descobre a categoria pelo CNPJ, tipo de loja, banco e descrição
+src/cnpj.ts             consulta o cadastro público da loja (BrasilAPI)
 src/screens/            telas
 tests/                  testes automáticos
 ```
