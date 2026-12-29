@@ -12,7 +12,7 @@ import { getPaySettings, getSetting } from '../db';
 import { syncAll } from '../pluggy';
 import { addMonths, ddmm, todayYmd, ymKey, ymOf, YM } from '../lib/dates';
 import { cycleOf, PeriodKey } from '../lib/paydays';
-import { groupByCategory, inPeriod, isSpending, sum } from '../lib/analysis';
+import { groupByCategory, inPeriod, investedIn, isSpending, sum } from '../lib/analysis';
 import { brl, pct } from '../lib/format';
 
 export default function HomeScreen() {
@@ -67,7 +67,9 @@ export default function HomeScreen() {
     const cats = groupByCategory(cur, data.cats);
     const bills = billsForMonth(data, ym).filter((b) => period === 'mes' || b.cycle === period);
     const range = period === 'mes' ? data.periods.mes : data.periods[period];
-    return { total, prevTotal, cats, bills, range };
+    const all = data.txs.filter((t) => inPeriod(t, period, ym, data.periods, data.settings));
+    const income = sum(all.filter((t) => t.type === 'CREDIT' && !(t.category_id && data.excluded.has(t.category_id))));
+    return { total, prevTotal, cats, bills, range, income, invest: investedIn(all) };
   }, [data, period, ym]);
 
   if (!data || !view) return <Loading />;
@@ -156,6 +158,29 @@ export default function HomeScreen() {
           </View>
         ) : null}
       </Card>
+
+      {view.invest.aporte || view.invest.resgate ? (
+        <Card pad={false}>
+          <Pressable
+            onPress={() => nav.navigate('Tabs', { screen: 'Lancamentos', params: { categoryId: 'investimento', ym: ymKey(ym) } })}
+            accessibilityRole="button"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 14 }}
+          >
+            <Ionicons name="trending-up-outline" size={22} color={C.green} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>Você investiu</Text>
+              <Text style={{ fontSize: 12, color: C.muted }}>
+                {[
+                  view.invest.aporte && view.income ? `${Math.round(pct(view.invest.aporte, view.income))}% do que entrou` : null,
+                  view.invest.resgate ? `resgatou ${brl(view.invest.resgate)}` : null,
+                ].filter(Boolean).join(' · ') || 'Não conta como gasto'}
+              </Text>
+            </View>
+            <Text style={{ fontSize: 17, fontWeight: '800', color: C.green }}>{brl(view.invest.aporte)}</Text>
+            <Ionicons name="chevron-forward" size={16} color={C.faint} />
+          </Pressable>
+        </Card>
+      ) : null}
 
       <H2 right={<LinkText title="Ver todas" onPress={() => nav.navigate('Tabs', { screen: 'ContasFixas' })} />}>A pagar</H2>
       {toPay.length ? (

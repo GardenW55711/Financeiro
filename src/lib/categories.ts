@@ -22,6 +22,7 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'estudos', name: 'Estudos', color: '#A0522D', excluded: 0, sort: 8 },
   { id: 'taxas', name: 'Taxas e impostos', color: '#6B4E57', excluded: 0, sort: 9 },
   { id: 'outros', name: 'Outros', color: '#8A8F98', excluded: 0, sort: 9 },
+  { id: 'investimento', name: 'Investimentos', color: '#0E8F6E', excluded: 1, sort: 89 },
   { id: 'fatura', name: 'Pagamento de fatura', color: '#5B6070', excluded: 1, sort: 90 },
   { id: 'transferencia', name: 'Entre minhas contas', color: '#9AA0A6', excluded: 1, sort: 91 },
 ];

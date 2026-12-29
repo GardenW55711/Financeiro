@@ -52,6 +52,12 @@ Ele usa a primeira pista que servir, nesta ordem:
 3. o tipo de loja que a maquininha informa (MCC);
 4. palavras da descrição e a categoria sugerida pela Pluggy.
 
+### Investimentos não são gasto
+
+Comprar Tesouro Direto, CDB, fundos ou guardar na caixinha vai para **Investimentos**: sai da conta, mas continua sendo seu.
+Aparece à parte no Início ("Você investiu") e fica fora do total de gastos. Resgate não conta como entrada.
+Já o rendimento conta como entrada, e taxa de custódia e imposto contam como gasto (*Taxas e impostos*).
+
 O que você classifica à mão nunca é trocado. Para descobrir o ramo, o app envia **só o CNPJ da loja** para a BrasilAPI.
 Dá para desligar em *Ajustes → Classificação automática*.
 

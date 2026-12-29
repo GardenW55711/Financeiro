@@ -274,7 +274,7 @@ export default function SettingsScreen() {
           <Text style={ui.hint}>
             Dinheiro que sai de uma conta sua e entra em outra conta sua não é gasto. O app reconhece sozinho quando:
             o CPF do outro lado é o seu, o banco marca como "mesma titularidade", o mesmo valor sai de uma conta e entra
-            em outra sua em até 3 dias, é aplicação/resgate de caixinha ou investimento, ou o Pix tem o seu nome.
+            em outra sua em até 3 dias, ou o Pix tem o seu nome. Compra de investimento vai para “Investimentos”.
           </Text>
           <SwitchRow
             label="Reconhecer automaticamente"

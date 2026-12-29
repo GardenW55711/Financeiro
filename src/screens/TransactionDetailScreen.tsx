@@ -129,6 +129,7 @@ export default function TransactionDetailScreen() {
   };
 
   const current = cats.find((c) => c.id === categoryId);
+  const isInv = categoryId === 'investimento';
   const company = tx?.company || tx?.merchant_name;
   const auto = tx?.cat_source && tx.category_id === categoryId ? SOURCE_TEXT[tx.cat_source as CatSource] : null;
 
@@ -143,8 +144,8 @@ export default function TransactionDetailScreen() {
         </View>
       ) : tx ? (
         <View style={{ alignItems: 'center', gap: 6, paddingVertical: 4 }}>
-          <Text style={{ fontSize: 36, fontWeight: '800', color: tx.type === 'CREDIT' ? C.green : C.ink }}>
-            {tx.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(tx.amount))}
+          <Text style={{ fontSize: 36, fontWeight: '800', color: tx.type === 'CREDIT' || isInv ? C.green : C.ink }}>
+            {isInv ? '' : tx.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(tx.amount))}
           </Text>
           <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink, textAlign: 'center' }}>{tx.description}</Text>
           <Text style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>{longDate(tx.date)} · {accName}</Text>
@@ -194,14 +195,20 @@ export default function TransactionDetailScreen() {
             <Dot color={current?.color ?? C.warn} size={14} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>
-                {current?.name ?? 'Sem categoria'}{auto && tx?.cat_detail ? ` · ${tx.cat_detail}` : ''}
+                {current?.name ?? 'Sem categoria'}{tx?.cat_detail && tx.category_id === categoryId ? ` · ${tx.cat_detail}` : ''}
               </Text>
               {auto ? <Text style={ui.hint}>Escolhida pelo app {auto}.</Text> : null}
             </View>
             <Text style={{ color: C.green, fontWeight: '700', fontSize: 13 }}>Trocar</Text>
           </Pressable>
         )}
-        {current?.excluded ? <Text style={ui.hint}>Não entra no total de gastos.</Text> : null}
+        {current?.excluded ? (
+          <Text style={ui.hint}>
+            {!isInv ? 'Não entra no total de gastos.'
+              : kind === 'CREDIT' ? 'Resgate: o dinheiro já era seu, então não conta como entrada.'
+                : 'Saiu da conta, mas continua sendo seu. Não conta como gasto.'}
+          </Text>
+        ) : null}
       </View>
 
       {!manual && tx && picking ? (

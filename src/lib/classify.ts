@@ -250,6 +250,7 @@ const WORDS: [RegExp, string, string][] = [
   [/\b(lava ?jato|lava ?rapido|estetica automotiva)/, 'veiculo', 'Lavagem de veículo'],
   [/\b(ipva|licenciamento|detran)\b/, 'veiculo', 'IPVA e licenciamento'],
   [/\b(barbearia|barbeiro|cabeleireir[oa]|manicure|salao de beleza|estetica)/, 'cuidados', 'Salão ou barbearia'],
+  [/\b(taxa (de )?custodia|custodia b3|taxa b3|emolumentos|come cotas|irrf)\b/, 'taxas', 'Custo de investimento'],
   [/\b(iof|anuidade|tarifa|juros)\b/, 'taxas', 'Tarifa ou juros'],
 ];
 

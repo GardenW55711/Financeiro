@@ -134,7 +134,9 @@ export default function TransactionsScreen() {
               {list.map((t, i) => {
                 const c = t.category_id ? catById.get(t.category_id) : undefined;
                 const isMove = t.category_id === 'transferencia';
-                const isIn = t.type === 'CREDIT' && !isMove;
+                const isInv = t.category_id === 'investimento';
+                const entering = t.type === 'CREDIT'; // dinheiro entrando na conta
+                const isIn = t.type === 'CREDIT' && !isMove && !isInv;
                 const none = !c && !isIn;
                 return (
                   <View key={t.id}>
@@ -146,18 +148,18 @@ export default function TransactionsScreen() {
                         borderWidth: none ? 1.5 : 0, borderStyle: 'dashed', borderColor: C.warn,
                       }}>
                         <Text style={{ fontWeight: '800', fontSize: 15, color: isIn ? C.greenDark : none ? C.warnDark : c?.color ?? C.ink }}>
-                          {isMove ? '⇄' : isIn ? '+' : (c?.name ?? '?').charAt(0)}
+                          {isMove ? '⇄' : isInv ? (entering ? '↙' : '↗') : isIn ? '+' : (c?.name ?? '?').charAt(0)}
                         </Text>
                       </View>
                       <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
                         <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '700', color: C.ink }}>{t.display_name || t.description}</Text>
                         <Text numberOfLines={1} style={{ fontSize: 12, color: none ? C.warnDark : C.muted }}>
-                          {isMove ? 'Entre minhas contas' : isIn ? 'Entrada' : (cat && t.cat_detail) || c?.name || 'Sem categoria'}
+                          {isMove ? 'Entre minhas contas' : isInv ? `${t.type === 'CREDIT' ? 'Resgate' : 'Investimento'}${t.cat_detail ? ` · ${t.cat_detail}` : ''}` : isIn ? 'Entrada' : (cat && t.cat_detail) || c?.name || 'Sem categoria'}
                           {t.total_installments && t.total_installments > 1 ? ` · ${t.installment_number}/${t.total_installments}` : ''}
                         </Text>
                       </View>
-                      <Text style={{ fontSize: 15, fontWeight: '800', color: isMove ? C.faint : isIn ? C.green : C.ink }}>
-                        {t.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(t.amount))}
+                      <Text style={{ fontSize: 15, fontWeight: '800', color: isMove || (isInv && entering) ? C.faint : isIn || isInv ? C.green : C.ink }}>
+                        {isInv ? '' : t.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(t.amount))}
                       </Text>
                     </Pressable>
                   </View>

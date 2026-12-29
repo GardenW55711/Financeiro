@@ -8,6 +8,7 @@ import { Bill, BillManual } from './lib/bills';
 import { DEFAULT_PAY_SETTINGS, PaySettings } from './lib/paydays';
 import { normalize, rulePattern } from './lib/format';
 import { Investment } from './lib/investments';
+import { investmentByBank, investmentByText } from './lib/invest-moves';
 import { detectTransfers, guessOwnDocs, TransferReason } from './lib/transfers';
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
@@ -86,6 +87,14 @@ async function init(): Promise<SQLite.SQLiteDatabase> {
     cnpj TEXT PRIMARY KEY NOT NULL, name TEXT, cnae TEXT, activity TEXT, fetched_at TEXT NOT NULL)`);
   await db.execAsync('CREATE TABLE IF NOT EXISTS market_cache (symbol TEXT PRIMARY KEY NOT NULL, json TEXT NOT NULL, fetched_at TEXT NOT NULL)');
 
+  // Se você já tinha criado uma categoria "Investimentos", junta com a nova, que fica fora dos gastos
+  const custom = await db.getAllAsync<{ id: string; name: string }>("SELECT id, name FROM categories WHERE id != 'investimento'");
+  for (const c of custom.filter((x) => /^investimentos?$/.test(normalize(x.name)))) {
+    await db.withTransactionAsync(async () => {
+      for (const table of ['tx_meta', 'rules', 'bills']) await db.runAsync(`UPDATE ${table} SET category_id = 'investimento' WHERE category_id = ?`, [c.id]);
+      await db.runAsync('DELETE FROM categories WHERE id = ?', [c.id]);
+    });
+  }
   // Garante as categorias padrão, em instalação nova ou antiga (sem repetir se você já criou uma com o mesmo nome)
   const existing = await db.getAllAsync<{ id: string; name: string }>('SELECT id, name FROM categories');
   const ids = new Set(existing.map((c) => c.id));
@@ -431,7 +440,8 @@ export async function suggestOwnName(): Promise<string | null> {
 }
 
 /**
- * Procura transferências entre suas contas e marca como "Entre minhas contas" (fora do gráfico).
+ * Procura dinheiro que saiu da conta mas continua seu: investimentos ("Investimentos") e transferências
+ * entre suas contas ("Entre minhas contas"). Nenhum dos dois conta como gasto.
  * Nunca mexe em lançamento cuja categoria você escolheu. Devolve quantos estão marcados agora.
  */
 export async function applyTransferDetection(): Promise<number> {
@@ -440,37 +450,53 @@ export async function applyTransferDetection(): Promise<number> {
   const rows = await db.getAllAsync<{
     id: string; account_id: string | null; date: string; description: string; amount: number; type: 'DEBIT' | 'CREDIT';
     pluggy_category: string | null; payer_doc: string | null; receiver_doc: string | null; same_owner: number | null;
-    category_id: string | null; manual_cat: number; transfer_reason: string | null;
+    category_id: string | null; manual_cat: number; transfer_reason: string | null; cat_detail: string | null;
   }>(
     `SELECT t.id, t.account_id, t.date, t.description, t.amount, t.type, t.pluggy_category, t.payer_doc, t.receiver_doc,
-       t.same_owner, m.category_id, COALESCE(m.manual_cat, 0) AS manual_cat, m.transfer_reason
+       t.same_owner, m.category_id, COALESCE(m.manual_cat, 0) AS manual_cat, m.transfer_reason, m.cat_detail
      FROM transactions t LEFT JOIN tx_meta m ON m.tx_id = t.id
      WHERE t.source = 'pluggy' AND t.date >= date('now', '-400 days')`,
   );
   const accs = await db.getAllAsync<{ id: string }>(`SELECT id FROM accounts WHERE type = 'BANK'`);
   const docs = new Set([...st.docs, ...guessOwnDocs(rows)]);
+  const ownAccountIds = new Set(accs.map((a) => a.id));
+
+  // 1º o que a descrição diz claramente que é investimento; 2º transferências; 3º o palpite do banco.
+  // Só em conta corrente/corretora: no cartão, "resgate" ou "aplicação" costuma ser outra coisa.
+  const invest = new Map<string, string>();
+  const inBank = rows.filter((r) => r.account_id && ownAccountIds.has(r.account_id));
+  for (const r of inBank) {
+    const label = investmentByText(r);
+    if (label) invest.set(r.id, label);
+  }
   const found = st.enabled
-    ? detectTransfers(rows, { ownAccountIds: new Set(accs.map((a) => a.id)), ownDocs: docs, ownNames: st.names })
+    ? detectTransfers(rows.filter((r) => !invest.has(r.id)), { ownAccountIds, ownDocs: docs, ownNames: st.names })
     : new Map<string, TransferReason>();
+  for (const r of inBank) {
+    const label = invest.has(r.id) || found.has(r.id) ? null : investmentByBank(r);
+    if (label) invest.set(r.id, label);
+  }
 
   let marked = 0;
   await db.withTransactionAsync(async () => {
     for (const r of rows) {
       if (r.manual_cat === 1) continue; // você decidiu: o app respeita
-      const reason = found.get(r.id);
+      const detail = invest.get(r.id) ?? null;
+      const reason = detail ? 'aplicacao' : found.get(r.id);
       if (reason) {
-        marked++;
-        if (r.category_id === 'transferencia' && r.transfer_reason === reason) continue;
+        const cat = detail ? 'investimento' : 'transferencia';
+        if (!detail) marked++;
+        if (r.category_id === cat && r.transfer_reason === reason && r.cat_detail === detail) continue;
         await db.runAsync(
-          `INSERT INTO tx_meta (tx_id, category_id, tags, transfer_reason) VALUES (?, 'transferencia', '[]', ?)
-           ON CONFLICT(tx_id) DO UPDATE SET category_id = 'transferencia', transfer_reason = excluded.transfer_reason,
-             cat_source = NULL, cat_detail = NULL`,
-          [r.id, reason],
+          `INSERT INTO tx_meta (tx_id, category_id, tags, transfer_reason, cat_detail) VALUES (?, ?, '[]', ?, ?)
+           ON CONFLICT(tx_id) DO UPDATE SET category_id = excluded.category_id, transfer_reason = excluded.transfer_reason,
+             cat_source = NULL, cat_detail = excluded.cat_detail`,
+          [r.id, cat, reason, detail],
         );
-      } else if (r.transfer_reason && r.category_id === 'transferencia') {
+      } else if (r.transfer_reason) {
         // Tinha sido marcado pelo app, mas não é mais (ex.: você tirou seu nome dos Ajustes).
         // Fica sem categoria aqui; quem escolhe a nova é o applyClassification, chamado em seguida.
-        await db.runAsync('UPDATE tx_meta SET category_id = NULL, transfer_reason = NULL WHERE tx_id = ?', [r.id]);
+        await db.runAsync('UPDATE tx_meta SET category_id = NULL, transfer_reason = NULL, cat_detail = NULL WHERE tx_id = ?', [r.id]);
       }
     }
   });
