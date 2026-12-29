@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert, View } from 'react-native';
+import { Text } from './Text';
 import * as Updates from 'expo-updates';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { C } from '../theme';
@@ -41,14 +42,14 @@ export default function UpdateBanner() {
   };
 
   return (
-    <View style={{ backgroundColor: C.greenSoft, borderRadius: 16, padding: 14, gap: 10 }}>
+    <View style={{ backgroundColor: C.primarySoft, borderRadius: 16, padding: 14, gap: 10 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <Ionicons name="arrow-down-circle" size={24} color={C.green} />
+        <Ionicons name="arrow-down-circle" size={24} color={C.primary} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 14, fontWeight: '800', color: C.ink }}>
             {isUpdatePending ? 'Atualização pronta' : `Nova versão disponível (${info?.version})`}
           </Text>
-          <Text style={{ fontSize: 12, color: '#1F4D42', lineHeight: 17 }}>
+          <Text style={{ fontSize: 12, color: C.primaryInk, lineHeight: 17 }}>
             {isUpdatePending ? 'Já foi baixada. Entra sozinha na próxima vez que você abrir o app.'
               : progress === null ? 'Esta precisa ser instalada pelo Android. Seus dados continuam.'
                 : `Baixando... ${Math.round(progress * 100)}%`}

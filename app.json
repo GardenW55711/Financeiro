@@ -10,14 +10,14 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F4F3EE"
+      "backgroundColor": "#FAFAF8"
     },
     "android": {
       "package": "com.gardenw55711.financeiro",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0E6B57"
+        "backgroundColor": "#24197F"
       },
       "edgeToEdgeEnabled": true,
       "permissions": [

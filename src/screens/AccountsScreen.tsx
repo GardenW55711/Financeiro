@@ -1,7 +1,9 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../components/Text';
 import { useFocusEffect } from '@react-navigation/native';
 import { Bar, Card, Dot, Empty, H2, Loading, MonthNav, RowDivider, Screen } from '../components/ui';
+import Hero from '../components/Hero';
 import { C } from '../theme';
 import { useNav } from '../navigation';
 import { loadMonth, MonthData } from '../data';
@@ -41,17 +43,17 @@ export default function AccountsScreen() {
         const used = a.credit_limit && a.available_limit !== null ? a.credit_limit - (a.available_limit ?? 0) : null;
         return (
           <View key={a.id} style={{ gap: 12 }}>
-            <View style={{ backgroundColor: C.teal, borderRadius: 22, padding: 20, gap: 14 }}>
+            <Hero style={{ gap: 14 }}>
               <Pressable onPress={() => setEditing(a)} accessibilityHint="Trocar o nome do banco" style={{ gap: 2 }}>
-                <Text style={{ fontSize: 13, fontWeight: '600', color: C.tealSoft }}>
-                  {a.bank_name ?? 'Cartão'} · {a.name}  <Ionicons name="pencil" size={12} color={C.tealSoft} />
+                <Text style={{ fontSize: 13, fontWeight: '600', color: C.onDark }}>
+                  {a.bank_name ?? 'Cartão'} · {a.name}  <Ionicons name="pencil" size={12} color={C.onDark} />
                 </Text>
                 <Text style={{ fontSize: 18, fontWeight: '800', color: '#fff', letterSpacing: 1 }}>{accountLabel(a)}</Text>
               </Pressable>
               <View style={{ gap: 4 }}>
-                <Text style={{ fontSize: 13, color: C.tealSoft, fontWeight: '600' }}>Fatura atual</Text>
-                <Text style={{ fontSize: 30, fontWeight: '800', color: '#fff' }}>{brl(Math.abs(a.balance ?? 0))}</Text>
-                <Text style={{ fontSize: 12, color: C.tealSoft }}>
+                <Text style={{ fontSize: 13, color: C.onDark, fontWeight: '600' }}>Fatura atual</Text>
+                <Text style={{ fontSize: 30, fontWeight: '800', color: '#fff' , letterSpacing: -1.4}}>{brl(Math.abs(a.balance ?? 0))}</Text>
+                <Text style={{ fontSize: 12, color: C.onDark }}>
                   {a.close_date ? `Fecha ${shortDate(a.close_date)}` : 'Fechamento não informado'}
                   {a.due_date ? ` · vence ${shortDate(a.due_date)}` : ''}
                 </Text>
@@ -62,12 +64,12 @@ export default function AccountsScreen() {
                     <View style={{ height: 8, borderRadius: 4, backgroundColor: '#fff', width: `${Math.min(100, Math.max(0, pct(used, a.credit_limit)))}%` as `${number}%` }} />
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 12, color: C.tealSoft }}>Limite usado {brl(used)}</Text>
-                    <Text style={{ fontSize: 12, color: C.tealSoft }}>de {brl(a.credit_limit)}</Text>
+                    <Text style={{ fontSize: 12, color: C.onDark }}>Limite usado {brl(used)}</Text>
+                    <Text style={{ fontSize: 12, color: C.onDark }}>de {brl(a.credit_limit)}</Text>
                   </View>
                 </View>
               ) : null}
-            </View>
+            </Hero>
 
             <H2>Compras do mês neste cartão · {brl(total)}</H2>
             {cats.length ? (
@@ -86,7 +88,7 @@ export default function AccountsScreen() {
             ) : <Empty text="Nenhuma compra neste cartão no mês." />}
             {txs.length ? (
               <Pressable onPress={() => nav.navigate('Tabs', { screen: 'Lancamentos', params: { accountId: a.id, ym: ymKey(ym) } })} style={{ minHeight: 44, justifyContent: 'center' }}>
-                <Text style={{ color: C.green, fontWeight: '700' }}>Ver as {txs.length} compras deste cartão ›</Text>
+                <Text style={{ color: C.primary, fontWeight: '700' }}>Ver as {txs.length} compras deste cartão ›</Text>
               </Pressable>
             ) : null}
           </View>
@@ -115,7 +117,7 @@ export default function AccountsScreen() {
             </View>
             <RowDivider />
             <Pressable onPress={() => nav.navigate('Tabs', { screen: 'Lancamentos', params: { accountId: a.id, ym: ymKey(ym) } })} style={{ minHeight: 40, justifyContent: 'center' }}>
-              <Text style={{ color: C.green, fontWeight: '700' }}>Ver lançamentos desta conta ›</Text>
+              <Text style={{ color: C.primary, fontWeight: '700' }}>Ver lançamentos desta conta ›</Text>
             </Pressable>
           </Card>
         );

@@ -1,6 +1,7 @@
 // Calculadoras: Graham, Bazin, preço-teto de FII, LCI x CDB e juro real.
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/Text';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { Card, Chip, Field, Screen } from '../components/ui';
 import { numText, pctText } from '../components/invest';
@@ -94,8 +95,8 @@ export default function CalculatorsScreen() {
             {[['6 meses', '180'], ['1 ano', '360'], ['2 anos', '720'], ['3 anos', '1080']].map(([l, d]) => <Chip key={d} label={l} active={days === d} onPress={() => setDays(d)} />)}
           </View>
           {num(exempt) > 0 && num(days) > 0 ? (
-            <Card style={{ backgroundColor: C.greenSoft, gap: 4 }}>
-              <Text style={{ fontSize: 13, color: C.greenDark, fontWeight: '700' }}>Um CDB precisaria render</Text>
+            <Card style={{ backgroundColor: C.primarySoft, gap: 4 }}>
+              <Text style={{ fontSize: 13, color: C.primaryInk, fontWeight: '700' }}>Um CDB precisaria render</Text>
               <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink }}>{numText(grossEquivalent(num(exempt), num(days)), 1)}% do CDI</Text>
               <Text style={{ fontSize: 12, color: C.ink2 }}>IR nesse prazo: {String(irRate(num(days))).replace('.', ',')}%. Abaixo disso, a LCI/LCA rende mais.</Text>
             </Card>
@@ -112,8 +113,8 @@ export default function CalculatorsScreen() {
           <Field label="Rendimento (% ao ano)" value={nominal} onChangeText={setNominal} keyboardType="decimal-pad" />
           <Field label="Inflação (% ao ano)" value={infl} onChangeText={setInfl} keyboardType="decimal-pad" />
           {Number.isFinite(num(nominal)) && Number.isFinite(num(infl)) && nominal && infl ? (
-            <Card style={{ backgroundColor: C.greenSoft, gap: 4 }}>
-              <Text style={{ fontSize: 13, color: C.greenDark, fontWeight: '700' }}>Ganho real</Text>
+            <Card style={{ backgroundColor: C.primarySoft, gap: 4 }}>
+              <Text style={{ fontSize: 13, color: C.primaryInk, fontWeight: '700' }}>Ganho real</Text>
               <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink }}>{pctText(realReturn(num(nominal), num(infl)), 2)} ao ano</Text>
               <Text style={{ fontSize: 12, color: C.ink2 }}>R$ 10.000 ganhariam cerca de R$ {numText((10000 * realReturn(num(nominal), num(infl))) / 100, 0)} de poder de compra em 1 ano (antes do IR).</Text>
             </Card>
@@ -143,8 +144,8 @@ function Result({ fair, price }: { fair: number | null; price: number }) {
   if (!fair) return <Text style={{ fontSize: 13, color: C.muted }}>Preencha os campos para ver o resultado.</Text>;
   const m = safetyMargin(fair, price > 0 ? price : null);
   return (
-    <Card style={{ backgroundColor: C.greenSoft, gap: 4 }}>
-      <Text style={{ fontSize: 13, color: C.greenDark, fontWeight: '700' }}>Preço justo estimado</Text>
+    <Card style={{ backgroundColor: C.primarySoft, gap: 4 }}>
+      <Text style={{ fontSize: 13, color: C.primaryInk, fontWeight: '700' }}>Preço justo estimado</Text>
       <Text style={{ fontSize: 28, fontWeight: '800', color: C.ink }}>R$ {numText(fair)}</Text>
       {m !== null ? (
         <Text style={{ fontSize: 13, fontWeight: '700', color: m >= 0 ? C.green : C.warn }}>

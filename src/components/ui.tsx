@@ -1,13 +1,13 @@
 // Peças visuais reaproveitadas em todas as telas (como "blocos de Lego").
 import React, { useState } from 'react';
-import {
-  ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, Switch, Text, TextInput,
-  TextInputProps, View, ViewStyle,
-} from 'react-native';
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, Switch, TextInputProps, View, ViewStyle } from 'react-native';
+import { Text, TextInput } from './Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { C } from '../theme';
+import { C, R } from '../theme';
 import { addMonths, monthLabel, YM } from '../lib/dates';
+
+const DOTS = require('../../assets/dots.png');
 
 export function Screen(props: {
   children: React.ReactNode;
@@ -17,11 +17,12 @@ export function Screen(props: {
 }) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={props.edges ?? ['top']}>
+      <Image source={DOTS} resizeMode="repeat" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
       <ScrollView
-        contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: props.edges ? 40 : 120 }}
         keyboardShouldPersistTaps="handled"
         refreshControl={props.onRefresh ? (
-          <RefreshControl refreshing={!!props.refreshing} onRefresh={props.onRefresh} colors={[C.green]} />
+          <RefreshControl refreshing={!!props.refreshing} onRefresh={props.onRefresh} colors={[C.primary]} />
         ) : undefined}
       >
         {props.children}
@@ -33,7 +34,7 @@ export function Screen(props: {
 export function Loading() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg }}>
-      <ActivityIndicator color={C.green} size="large" />
+      <ActivityIndicator color={C.primary} size="large" />
     </View>
   );
 }
@@ -59,7 +60,7 @@ export function H2({ children, right }: { children: React.ReactNode; right?: Rea
 export function LinkText({ title, onPress }: { title: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} hitSlop={10} accessibilityRole="link">
-      <Text style={{ color: C.green, fontWeight: '700', fontSize: 13 }}>{title}</Text>
+      <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>{title}</Text>
     </Pressable>
   );
 }
@@ -104,7 +105,7 @@ export function Chip({ label, active, onPress, dashed, color }: {
       style={[
         s.chip,
         dashed && { borderStyle: 'dashed', borderColor: C.warn, backgroundColor: C.warnSoft },
-        active && { backgroundColor: C.ink, borderColor: C.ink },
+        active && { backgroundColor: C.primary, borderColor: C.primary },
       ]}
     >
       {color ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} /> : null}
@@ -171,7 +172,7 @@ export function IconButton({ name, onPress, label, filled }: { name: keyof typeo
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[s.iconBtn, filled && { backgroundColor: C.green, borderColor: C.green }]}
+      style={[s.iconBtn, filled && { backgroundColor: C.primary, borderColor: C.primary }]}
     >
       <Ionicons name={name} size={20} color={filled ? '#fff' : C.ink} />
     </Pressable>
@@ -182,7 +183,7 @@ export function MonthNav({ ym, onChange }: { ym: YM; onChange: (ym: YM) => void 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <IconButton name="chevron-back" label="Mês anterior" onPress={() => onChange(addMonths(ym, -1))} />
-      <Text style={{ fontSize: 20, fontWeight: '800', color: C.ink }}>{monthLabel(ym)}</Text>
+      <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink, letterSpacing: -0.4 }}>{monthLabel(ym)}</Text>
       <IconButton name="chevron-forward" label="Próximo mês" onPress={() => onChange(addMonths(ym, 1))} />
     </View>
   );
@@ -208,15 +209,15 @@ export function Dot({ color, size = 10 }: { color: string; size?: number }) {
 
 export function Pill({ text, tone }: { text: string; tone: 'ok' | 'warn' | 'neutral' | 'danger' }) {
   const map = {
-    ok: [C.greenSoft, C.greenDark],
-    warn: [C.warnSoft, C.warnDark],
-    neutral: [C.track, C.ink2],
-    danger: ['#FDE8E6', C.danger],
+    ok: [C.greenSoft, C.greenDark, '#BFE3D3'],
+    warn: [C.warnSoft, C.warnDark, '#F3D3B3'],
+    neutral: [C.primarySoft, C.primaryInk, C.primaryLine],
+    danger: [C.dangerSoft, C.danger, '#F4C6C1'],
   } as const;
-  const [bg, fg] = map[tone];
+  const [bg, fg, line] = map[tone];
   return (
-    <View style={{ backgroundColor: bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, alignSelf: 'flex-start' }}>
-      <Text style={{ color: fg, fontSize: 11, fontWeight: '800' }}>{text}</Text>
+    <View style={{ backgroundColor: bg, borderColor: line, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 7, alignSelf: 'flex-start' }}>
+      <Text style={{ color: fg, fontSize: 11, fontFamily: 'GeistMono-Medium', letterSpacing: 0.3, textTransform: 'uppercase' }}>{text}</Text>
     </View>
   );
 }
@@ -228,14 +229,14 @@ export function SwitchRow({ label, sub, value, onChange }: { label: string; sub?
         <Text style={{ fontSize: 14, fontWeight: '600', color: C.ink }}>{label}</Text>
         {sub ? <Text style={s.hint}>{sub}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: C.green, false: C.dashed }} thumbColor="#fff" />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: C.primary, false: C.dashed }} thumbColor="#fff" />
     </Pressable>
   );
 }
 
 export function Notice({ title, text, tone = 'warn', onPress }: { title: string; text?: string; tone?: 'warn' | 'ok' | 'info'; onPress?: () => void }) {
   const bg = tone === 'warn' ? C.warnSoft : tone === 'ok' ? C.greenSoft : C.track;
-  const fg = tone === 'warn' ? '#6B4A1E' : tone === 'ok' ? '#1F4D42' : C.ink2;
+  const fg = tone === 'warn' ? C.warnDark : tone === 'ok' ? C.greenDark : C.ink2;
   const icon = tone === 'warn' ? 'alert-circle-outline' : tone === 'ok' ? 'checkmark-circle-outline' : 'information-circle-outline';
   const color = tone === 'warn' ? C.warn : tone === 'ok' ? C.green : C.muted;
   const body = (
@@ -259,6 +260,15 @@ export function Empty({ text }: { text: string }) {
   );
 }
 
+/** Quadradinho de + (abrir) e × (fechar). */
+export function PlusBox({ open }: { open: boolean }) {
+  return (
+    <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={open ? 'close' : 'add'} size={15} color={C.muted} />
+    </View>
+  );
+}
+
 /** Bloco que abre e fecha: mostra só o título até você tocar. */
 export function Collapse({ title, sub, open: initial = false, children }: { title: string; sub?: string; open?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(initial);
@@ -274,7 +284,7 @@ export function Collapse({ title, sub, open: initial = false, children }: { titl
           <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>{title}</Text>
           {sub ? <Text style={s.hint}>{sub}</Text> : null}
         </View>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={C.faint} />
+        <PlusBox open={open} />
       </Pressable>
       {open ? children : null}
     </View>
@@ -285,34 +295,36 @@ export function RowDivider() {
   return <View style={{ height: 1, backgroundColor: C.lineSoft }} />;
 }
 
+const shadow = { shadowColor: '#140958', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } } as const;
+
 export const s = StyleSheet.create({
-  title: { fontSize: 26, fontWeight: '800', color: C.ink, letterSpacing: -0.3 },
-  sub: { fontSize: 13, color: C.muted, lineHeight: 18 },
-  h2: { fontSize: 17, fontWeight: '800', color: C.ink },
-  card: { backgroundColor: C.card, borderRadius: 20, borderWidth: 1, borderColor: C.line },
-  seg: { flexDirection: 'row', gap: 4, padding: 4, backgroundColor: C.segBg, borderRadius: 14 },
-  segBtn: { flex: 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  title: { fontSize: 32, fontWeight: '800', color: C.ink, letterSpacing: -1.2 },
+  sub: { fontSize: 14, color: C.muted, lineHeight: 20 },
+  h2: { fontSize: 18, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },
+  card: { backgroundColor: C.card, borderRadius: R.panel, borderWidth: 1, borderColor: C.line, ...shadow },
+  seg: { flexDirection: 'row', gap: 4, padding: 4, backgroundColor: C.segBg, borderRadius: R.control + 4, borderWidth: 1, borderColor: C.line },
+  segBtn: { flex: 1, minHeight: 40, borderRadius: R.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   segOn: { backgroundColor: '#fff', elevation: 1 },
-  segTxt: { fontSize: 13, fontWeight: '600', color: C.ink2 },
+  segTxt: { fontSize: 13, fontWeight: '600', color: C.muted },
   chip: {
-    minHeight: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: '#D6D3C9', backgroundColor: '#fff',
+    minHeight: 36, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff',
     flexDirection: 'row', alignItems: 'center', gap: 6,
   },
   chipTxt: { fontSize: 13, fontWeight: '600', color: C.ink },
   label: { fontSize: 14, fontWeight: '800', color: C.ink },
-  hint: { fontSize: 12, color: C.muted, lineHeight: 17 },
+  hint: { fontSize: 13, color: C.muted, lineHeight: 18 },
   input: {
-    minHeight: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: '#D6D3C9', borderRadius: 14,
+    minHeight: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: C.line, borderRadius: R.control,
     backgroundColor: '#fff', fontSize: 15, color: C.ink,
   },
-  primary: { minHeight: 54, borderRadius: 16, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' },
+  primary: { minHeight: 52, borderRadius: 14, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
   primaryTxt: { color: '#fff', fontSize: 16, fontWeight: '800' },
   dashed: {
-    minHeight: 52, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.dashed,
+    minHeight: 52, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: C.dashed, backgroundColor: '#fff',
     alignItems: 'center', justifyContent: 'center',
   },
   iconBtn: {
-    width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff',
+    width: 44, height: 44, borderRadius: R.control, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff',
     alignItems: 'center', justifyContent: 'center',
   },
 });

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Chip, Collapse, Dot, Field, Label, Loading, PrimaryButton, Screen, Segmented, TextButton, s as ui } from '../components/ui';
@@ -147,7 +148,7 @@ export default function TransactionDetailScreen() {
         </View>
       ) : tx ? (
         <View style={{ alignItems: 'center', gap: 6, paddingVertical: 4 }}>
-          <Text style={{ fontSize: 36, fontWeight: '800', color: tx.type === 'CREDIT' && !isMove ? C.green : C.ink }}>
+          <Text style={{ fontSize: 36, fontWeight: '800', color: tx.type === 'CREDIT' && !isMove ? C.green : C.ink , letterSpacing: -1.4}}>
             {isMove ? '' : tx.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(tx.amount))}
           </Text>
           <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink, textAlign: 'center' }}>{tx.description}</Text>
@@ -203,7 +204,7 @@ export default function TransactionDetailScreen() {
               </Text>
               {auto ? <Text style={ui.hint}>Escolhida pelo app {auto}.</Text> : null}
             </View>
-            <Text style={{ color: C.green, fontWeight: '700', fontSize: 13 }}>Trocar</Text>
+            <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>Trocar</Text>
           </Pressable>
         )}
         {current?.excluded ? (
@@ -217,7 +218,7 @@ export default function TransactionDetailScreen() {
 
       {!manual && tx && picking ? (
         <Pressable onPress={() => setRemember(!remember)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 14, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.line }}>
-          <Ionicons name={remember ? 'checkbox' : 'square-outline'} size={24} color={C.green} />
+          <Ionicons name={remember ? 'checkbox' : 'square-outline'} size={24} color={C.primary} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontSize: 14, fontWeight: '700', color: C.ink }}>Lembrar para os próximos</Text>
             <Text style={ui.hint}>Lançamentos com “{tx.description}” já entram com esta categoria e tags.</Text>
@@ -273,7 +274,7 @@ export default function TransactionDetailScreen() {
             />
           </View>
           {!manual && tx?.category_id !== 'transferencia' && categoryId !== 'transferencia' ? (
-            <TextButton title="⇄ É transferência entre minhas contas" color={C.green} onPress={() => { setCategoryId('transferencia'); setPicking(false); }} />
+            <TextButton title="⇄ É transferência entre minhas contas" color={C.primary} onPress={() => { setCategoryId('transferencia'); setPicking(false); }} />
           ) : null}
         </View>
       </Collapse>

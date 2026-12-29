@@ -1,6 +1,7 @@
 // Peças visuais da aba Carteira.
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from './Text';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card, Dot, pw } from './ui';
 import { C } from '../theme';
@@ -38,7 +39,7 @@ export function StatBox({ label, value, sub, tone }: { label: string; value: str
     <View style={{ flex: 1, minWidth: 96, backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 2 }}>
       <Text style={{ fontSize: 11, color: C.muted, fontWeight: '700' }}>{label}</Text>
       <Text style={{ fontSize: 15, fontWeight: '800', color }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
-      {sub ? <Text style={{ fontSize: 10, color: C.muted }} numberOfLines={2}>{sub}</Text> : null}
+      {sub ? <Text style={{ fontSize: 11, color: C.muted }} numberOfLines={2}>{sub}</Text> : null}
     </View>
   );
 }
@@ -58,7 +59,7 @@ export function IndicatorRow({ name, value, verdict, explain }: { name: string; 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: C.ink }}>{name}</Text>
         <View style={{ backgroundColor: m.bg, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}>
-          <Text style={{ fontSize: 10, fontWeight: '800', color: m.fg }}>{m.text}</Text>
+          <Text style={{ fontSize: 11, fontWeight: '800', color: m.fg }}>{m.text}</Text>
         </View>
         <Text style={{ fontSize: 15, fontWeight: '800', color: C.ink, minWidth: 70, textAlign: 'right' }}>{value}</Text>
         <Ionicons name={open ? 'chevron-up' : 'information-circle-outline'} size={16} color={C.faint} />

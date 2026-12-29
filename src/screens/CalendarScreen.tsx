@@ -1,9 +1,11 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../components/Text';
 import { useFocusEffect } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card, Empty, IconButton, Loading, MonthNav, RowDivider, Screen, Segmented, Title } from '../components/ui';
-import { C } from '../theme';
+import Hero from '../components/Hero';
+import { C, R } from '../theme';
 import { useNav } from '../navigation';
 import { billsForMonth, loadMonth, MonthData } from '../data';
 import { accountLabel } from '../db';
@@ -121,13 +123,13 @@ export default function CalendarScreen() {
         accessibilityState={{ selected: on }}
         style={{
           flex: 1, height: tall ? 64 : 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 4,
-          backgroundColor: on ? C.ink : hasPay ? C.greenSoft : '#fff',
-          borderWidth: isToday && !on ? 1.5 : 0, borderColor: C.green,
+          backgroundColor: on ? C.primary : hasPay ? C.greenSoft : '#fff',
+          borderWidth: isToday && !on ? 1.5 : 0, borderColor: C.primary,
         }}
       >
         <Text style={{ fontSize: 14, fontWeight: on || hasPay ? '800' : '600', color: on ? '#fff' : hasPay ? C.greenDark : C.ink }}>{d}</Text>
         {tall ? (
-          <Text style={{ fontSize: 10, fontWeight: '800', color: on ? '#fff' : billsDue ? C.warnDark : hasPay ? C.greenDark : C.faint }}>
+          <Text style={{ fontSize: 11, fontWeight: '800', color: on ? '#fff' : billsDue ? C.warnDark : hasPay ? C.greenDark : C.faint }}>
             {billsDue ? `R$ ${Math.round(billsDue)}` : hasPay ? 'entra' : '·'}
           </Text>
         ) : (
@@ -160,8 +162,8 @@ export default function CalendarScreen() {
           <View key={a.id}>
             <RowDivider />
             <Pressable onPress={() => nav.navigate('Bancos')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
-              <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.track, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="business-outline" size={20} color={C.teal} />
+              <View style={{ width: 36, height: 36, borderRadius: R.tile, backgroundColor: C.track, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="business-outline" size={20} color={C.primaryInk} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 14, fontWeight: '700', color: C.ink }}>{a.bank_name ?? 'Banco'}</Text>
@@ -180,8 +182,8 @@ export default function CalendarScreen() {
       </Card>
 
       {view.banks.length ? (
-        <View style={{ backgroundColor: C.teal, borderRadius: 20, padding: 16, gap: 10 }}>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: C.tealSoft }}>Até o próximo pagamento ({shortDate(view.nextPay)})</Text>
+        <Hero style={{ gap: 10 }}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: C.onDark }}>Até o próximo pagamento ({shortDate(view.nextPay)})</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={{ color: '#fff', fontSize: 14 }}>Contas em aberto até lá</Text>
             <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>− {hide(brl(view.dueSum))}</Text>
@@ -191,10 +193,10 @@ export default function CalendarScreen() {
             <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Sobra prevista</Text>
             <Text style={{ color: '#fff', fontSize: 24, fontWeight: '800' }}>{hide(brl(view.totalBalance - view.dueSum))}</Text>
           </View>
-          <Text style={{ color: C.tealSoft, fontSize: 12, lineHeight: 17 }}>
+          <Text style={{ color: C.onDark, fontSize: 12, lineHeight: 17 }}>
             {view.dueBeforePay.length ? `Em aberto: ${view.dueBeforePay.map((b) => `${b.name} (${shortDate(b.status.due)})`).join(', ')}.` : 'Nenhuma conta fixa em aberto até o próximo pagamento.'}
           </Text>
-        </View>
+        </Hero>
       ) : null}
 
       <Segmented options={[{ value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Mês' }]} value={mode} onChange={setMode} />
@@ -211,10 +213,10 @@ export default function CalendarScreen() {
               <View style={{ flexDirection: 'row', gap: 4 }}>{(weeks[weekIdx] ?? []).map((d, i) => dayCell(d, i, true))}</View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Pressable disabled={weekIdx === 0} onPress={() => setSel((weeks[weekIdx - 1] ?? []).find((d) => d !== null) ?? sel)} style={{ minHeight: 40, justifyContent: 'center', opacity: weekIdx === 0 ? 0.4 : 1 }}>
-                  <Text style={{ color: C.green, fontWeight: '700', fontSize: 13 }}>‹ Semana anterior</Text>
+                  <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>‹ Semana anterior</Text>
                 </Pressable>
                 <Pressable disabled={weekIdx >= weeks.length - 1} onPress={() => setSel((weeks[weekIdx + 1] ?? []).find((d) => d !== null) ?? sel)} style={{ minHeight: 40, justifyContent: 'center', opacity: weekIdx >= weeks.length - 1 ? 0.4 : 1 }}>
-                  <Text style={{ color: C.green, fontWeight: '700', fontSize: 13 }}>Próxima semana ›</Text>
+                  <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>Próxima semana ›</Text>
                 </Pressable>
               </View>
             </>
@@ -242,7 +244,7 @@ export default function CalendarScreen() {
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}
               >
                 <View style={{
-                  width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
+                  width: 36, height: 36, borderRadius: R.tile, alignItems: 'center', justifyContent: 'center',
                   backgroundColor: e.kind === 'bill' ? (e.paid ? C.greenSoft : C.warnSoft) : e.kind === 'pay' ? C.greenSoft : C.track,
                 }}>
                   <Text style={{ fontSize: 15, fontWeight: '800', color: e.kind === 'bill' ? (e.paid ? C.greenDark : C.warnDark) : e.kind === 'pay' ? C.greenDark : C.ink2 }}>{e.day}</Text>

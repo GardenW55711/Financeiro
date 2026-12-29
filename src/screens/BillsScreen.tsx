@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../components/Text';
 import { useFocusEffect } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card, DashedButton, Empty, Loading, MonthNav, Notice, Pill, RowDivider, Screen, Title } from '../components/ui';
@@ -98,9 +99,9 @@ export default function BillsScreen() {
                 </View>
               );
             })}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, paddingHorizontal: 16, backgroundColor: C.greenSoft }}>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: C.greenDark }}>Separar deste pagamento</Text>
-              <Text style={{ fontSize: 17, fontWeight: '800', color: C.greenDark }}>{brl(total)}</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, paddingHorizontal: 16, backgroundColor: C.primarySoft }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: C.primaryInk }}>Separar deste pagamento</Text>
+              <Text style={{ fontSize: 17, fontWeight: '800', color: C.primaryInk }}>{brl(total)}</Text>
             </View>
           </Card>
         );

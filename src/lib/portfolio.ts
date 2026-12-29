@@ -6,7 +6,7 @@ import { diffDays } from './dates';
 
 export type Slice = { key: string; label: string; value: number; pct: number; color: string };
 
-const PALETTE = ['#0E6B57', '#0F4C5C', '#B45309', '#6D28D9', '#BE185D', '#2563EB', '#65A30D', '#8A8F98'];
+const PALETTE = ['#5B4CF0', '#24197F', '#B45309', '#0B7A55', '#BE185D', '#2563EB', '#65A30D', '#8A8F98'];
 
 function slices(map: Map<string, { label: string; value: number }>, total: number): Slice[] {
   return Array.from(map.entries())

@@ -1,6 +1,7 @@
 // Janelinha para trocar o nome do banco de uma conta (ex.: "MeuPluggy" → "Itaú").
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, View } from 'react-native';
+import { Text, TextInput } from './Text';
 import { C } from '../theme';
 import { PrimaryButton, TextButton } from './ui';
 import { Account, accountLabel, setAccountBankName } from '../db';
@@ -38,8 +39,8 @@ export default function BankNameModal({ account, onClose, onSaved }: {
             />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {SUGESTOES.map((s) => (
-                <Pressable key={s} onPress={() => setName(s)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: name === s ? C.greenSoft : C.track }}>
-                  <Text style={{ fontSize: 13, fontWeight: '600', color: name === s ? C.green : C.ink2 }}>{s}</Text>
+                <Pressable key={s} onPress={() => setName(s)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: name === s ? C.primarySoft : C.track }}>
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: name === s ? C.primary : C.ink2 }}>{s}</Text>
                 </Pressable>
               ))}
             </View>
