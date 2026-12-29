@@ -8,7 +8,6 @@ export type TabParamList = {
   Lancamentos: { categoryId?: string; accountId?: string; ym?: string } | undefined;
   ContasFixas: undefined;
   Calendario: undefined;
-  Ajustes: undefined;
 };
 
 export type RootStackParamList = {
@@ -16,6 +15,7 @@ export type RootStackParamList = {
   Detalhe: { id?: string };
   ContaFixa: { id?: number };
   Bancos: undefined;
+  Ajustes: undefined;
   Ativo: { id?: string; symbol?: string };
   Guia: { section?: string } | undefined;
   Calculadoras: { tool?: string; lpa?: number; vpa?: number; div12m?: number; price?: number } | undefined;

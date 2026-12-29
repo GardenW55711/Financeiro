@@ -238,7 +238,7 @@ export default function CalendarScreen() {
             <View key={i}>
               {i > 0 ? <RowDivider /> : null}
               <Pressable
-                onPress={() => (e.billId ? nav.navigate('ContaFixa', { id: e.billId }) : e.kind === 'pay' ? nav.navigate('Tabs', { screen: 'Ajustes' }) : undefined)}
+                onPress={() => (e.billId ? nav.navigate('ContaFixa', { id: e.billId }) : e.kind === 'pay' ? nav.navigate('Ajustes') : undefined)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}
               >
                 <View style={{

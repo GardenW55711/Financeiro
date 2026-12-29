@@ -40,7 +40,7 @@ export default function BillsScreen() {
 
   return (
     <Screen>
-      <Title sub="Você cadastra cada conta: valor, vencimento e de qual pagamento ela sai. O app marca como paga sozinho quando encontra no extrato. Toque numa conta para editar.">
+      <Title sub="O app marca como paga quando acha no extrato.">
         Contas fixas
       </Title>
       <MonthNav ym={ym} onChange={setYm} />

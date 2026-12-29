@@ -25,7 +25,7 @@ export const REASON_TEXT: Record<TransferReason, string> = {
   cpf: 'o dinheiro foi para (ou veio de) uma conta no seu CPF',
   par: 'saiu de uma conta sua e entrou em outra conta sua, com o mesmo valor',
   nome: 'a descrição tem o seu nome',
-  aplicacao: 'é aplicação ou resgate de investimento/caixinha',
+  aplicacao: 'é aplicação ou resgate de investimento', // vai para "Investimentos" (ver invest-moves.ts)
 };
 
 export type TransferOptions = {
@@ -42,12 +42,6 @@ export function digits(s: string | null | undefined): string | null {
 
 /** Palavras que indicam transferência (Pix, TED...), para não confundir com compra numa loja com seu sobrenome. */
 const TRANSFER_WORDS = ['pix', 'ted', 'doc', 'transf', 'transferencia', 'transferido', 'enviado', 'enviada', 'recebido', 'recebida'];
-
-/** Movimentos para investimento/caixinha seus (o dinheiro continua sendo seu). */
-const SAVINGS_WORDS = [
-  'aplicacao', 'resgate', 'caixinha', 'cofrinho', 'porquinho', 'guardado', 'guardar dinheiro',
-  'dinheiro guardado', 'rdb', 'meu porquinho', 'investimento automatico', 'aplicacao automatica', 'resgate automatico',
-];
 
 function hasAny(text: string, words: string[]): boolean {
   const t = ` ${text} `;
@@ -89,18 +83,13 @@ export function detectTransfers(txs: TxForTransfer[], o: TransferOptions): Map<s
       out.set(t.id, 'cpf');
       continue;
     }
-    // 3) Aplicação ou resgate de investimento/caixinha
-    if (hasAny(desc, SAVINGS_WORDS) && !hasAny(desc, ['compra', 'pagamento de boleto'])) {
-      out.set(t.id, 'aplicacao');
-      continue;
-    }
-    // 4) Seu nome na descrição de um Pix/TED
+    // 3) Seu nome na descrição de um Pix/TED
     if (o.ownNames.length && hasAny(desc, TRANSFER_WORDS) && mentionsName(t.description || '', o.ownNames)) {
       out.set(t.id, 'nome');
     }
   }
 
-  // 5) Par: saiu de uma conta sua e entrou em outra conta sua, mesmo valor, até `maxDays` dias
+  // 4) Par: saiu de uma conta sua e entrou em outra conta sua, mesmo valor, até `maxDays` dias
   const own = (t: TxForTransfer) => !!t.account_id && o.ownAccountIds.has(t.account_id);
   const debits = txs.filter((t) => t.type === 'DEBIT' && own(t) && !out.has(t.id));
   const credits = txs.filter((t) => t.type === 'CREDIT' && own(t));
@@ -128,9 +117,9 @@ export function detectTransfers(txs: TxForTransfer[], o: TransferOptions): Map<s
     }
   }
   // Se uma saída foi marcada (ex.: por nome/CPF), a entrada correspondente na outra conta também é transferência
-  for (const [id, reason] of Array.from(out.entries())) {
+  for (const [id] of Array.from(out.entries())) {
     const d = txs.find((t) => t.id === id);
-    if (!d || d.type !== 'DEBIT' || reason === 'aplicacao') continue;
+    if (!d || d.type !== 'DEBIT') continue;
     const c = credits.find((x) => !used.has(x.id) && !out.has(x.id) && x.account_id !== d.account_id
       && Math.abs(Math.abs(x.amount) - Math.abs(d.amount)) <= 0.009 && Math.abs(diffDays(d.date, x.date)) <= maxDays);
     if (c) { used.add(c.id); out.set(c.id, 'par'); }

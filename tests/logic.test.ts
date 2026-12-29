@@ -195,7 +195,7 @@ test('transferências entre minhas contas', () => {
   assert.equal(r.has('d'), false); // Pix para outra pessoa é gasto
   assert.equal(r.get('e'), 'cpf');
   assert.equal(r.get('f'), 'nome');
-  assert.equal(r.get('g'), 'aplicacao');
+  assert.equal(r.has('g'), false); // caixinha agora é investimento (teste próprio)
   assert.equal(r.get('h'), 'pluggy');
   assert.equal(r.has('i'), false); // valor e data não batem
   // mesma conta não forma par
@@ -203,4 +203,76 @@ test('transferências entre minhas contas', () => {
   assert.equal(r2.size, 0);
   assert.equal(mentionsName('Pix para EDER', ['Eder Almeida']), false);
   assert.deepEqual(guessOwnDocs([1, 2, 3].map(() => ({ type: 'DEBIT' as const, payer_doc: me, receiver_doc: null }))), [me]);
+});
+
+import { classify, cleanCnpj, cnaeDigits, findCnpj } from '../src/lib/classify';
+
+test('classificação: CNPJ ganha do MCC, que ganha da descrição', () => {
+  const oficina = classify({ description: 'PG *JOAO SILVA', cnae: '4520001' })!;
+  assert.deepEqual(oficina, { category: 'veiculo', source: 'cnpj', detail: 'Oficina e manutenção' });
+  assert.equal(classify({ description: 'X', cnae: '4530703', mcc: '5812' })!.source, 'cnpj');
+  assert.equal(classify({ description: 'SUPERMERCADO X', mcc: '7538' })!.category, 'veiculo');
+  // CNAE que não diz o que foi comprado (intermediador) cai para a próxima pista
+  assert.equal(classify({ description: 'X', cnae: '6619399', mcc: '5541' })!.category, 'transporte');
+  assert.equal(classify({ description: 'X', cnae: '4771704' })!.detail, 'Pet e veterinário');
+  assert.equal(classify({ description: 'X', cnae: '4771701' })!.category, 'saude');
+  assert.equal(classify({ description: 'X', mcc: '742' })!.detail, 'Pet e veterinário');
+});
+
+test('classificação: descrição e categoria do banco', () => {
+  const cat = (d: string, p: string | null = null) => classify({ description: d, pluggyCategory: p })?.category ?? null;
+  assert.equal(cat('AUTO CENTER BARRA'), 'veiculo');
+  assert.equal(cat('MP *OFICINADOZE'), 'veiculo');
+  assert.equal(cat('BORRACHARIA DO ZE'), 'veiculo');
+  assert.equal(cat('AUTO POSTO CENTRAL'), 'transporte');
+  assert.equal(cat('LOJA 12', 'Vehicle maintenance'), 'veiculo');
+  assert.equal(cat('COMPRA', 'Tolls and in-vehicle payment'), 'transporte');
+  assert.equal(cat('MERCADOLIVRE*VENDEDOR'), 'compras');
+  assert.equal(cat('MERCADO LIVRE'), 'compras');
+  assert.equal(cat('MERCADO PAGO *FULANO'), null);
+  assert.equal(cat('MERCADO BOM PRECO'), 'alimentacao');
+  assert.equal(cat('PIX ENVIADO MARIA'), null);
+  assert.equal(classify({ description: 'PAGAMENTO FATURA', cnae: '4520001' })!.category, 'fatura');
+});
+
+test('CNPJ: validação e busca, sem confundir com CPF', () => {
+  assert.equal(cleanCnpj('00.000.000/0001-91'), '00000000000191');
+  assert.equal(cleanCnpj('00.000.000/0001-92'), null);
+  assert.equal(cleanCnpj('12.ABC.345/01DE-35'), '12ABC34501DE35');
+  assert.equal(cleanCnpj('529.982.247-25'), null);
+  assert.equal(findCnpj([null, '52998224725'], 'PIX ENVIADO'), null);
+  assert.equal(findCnpj([null], 'PIX LOJA 00.000.000/0001-91 BARRA'), '00000000000191');
+  assert.equal(cnaeDigits(111301), '0111301');
+  assert.equal(cnaeDigits(0), null);
+});
+
+import { investmentByBank, investmentByText, moveRoute } from '../src/lib/invest-moves';
+import { investedIn } from '../src/lib/analysis';
+
+test('investimentos: aporte e resgate não são gasto', () => {
+  const t = (description: string, type: 'DEBIT' | 'CREDIT' = 'DEBIT', pluggy_category: string | null = null) => investmentByText({ description, type, pluggy_category });
+  for (const d of ['COMPRA TESOURO DIRETO', 'Tesouro Selic 2031', 'TESOURO IPCA+ 2035', 'Compra Tesouro IPCA+ com Juros Semestrais 2037',
+    'Compra de títulos do Tesouro', 'COMPRA NTN-B', 'Tesouro Reserva', 'LIQUIDAÇÃO TESOURO DIRETO']) assert.equal(t(d), 'Tesouro Direto', d);
+  assert.equal(t('VENDA TESOURO DIRETO', 'CREDIT'), 'Tesouro Direto');
+  assert.equal(t('Aplicação RDB'), 'CDB');
+  assert.equal(t('Dinheiro guardado'), 'Dinheiro guardado');
+  assert.equal(t('NOTA DE CORRETAGEM 123'), 'Bolsa');
+  // não são investimento
+  for (const d of ['TAXA CUSTODIA TESOURO DIRETO', 'IRRF TESOURO DIRETO', 'GRU TESOURO NACIONAL', 'PAGAMENTO TESOURO NACIONAL',
+    'PIX RESTAURANTE TESOURO', 'COMPRA MERCADO', 'PIX ENVIADO XP INVESTIMENTOS']) assert.equal(t(d), null, d);
+  assert.equal(t('JUROS TESOURO DIRETO', 'CREDIT'), null); // rendimento é entrada
+  assert.equal(classify({ description: 'TAXA CUSTODIA TESOURO DIRETO' })!.category, 'taxas');
+  assert.equal(investmentByBank({ description: 'OPERACAO 55', type: 'DEBIT', pluggy_category: 'Fixed income' }), 'Renda fixa');
+  assert.equal(investmentByBank({ description: 'X', type: 'CREDIT', pluggy_category: 'Proceeds interests and dividends' }), null);
+  const base = { date: '2026-12-01', account_id: 'xp', category_id: 'investimento', cycle_override: null };
+  assert.deepEqual(investedIn([{ ...base, id: '1', amount: -300, type: 'DEBIT' }, { ...base, id: '2', amount: 100, type: 'CREDIT' }]), { aporte: 300, resgate: 100 });
+  // como a Carteira lê um título do Tesouro
+  const td = mapInvestment({ id: 'td', name: 'Tesouro Selic 2031', type: 'FIXED_INCOME', subtype: 'TREASURY', quantity: 0.03, value: 18000, status: 'ACTIVE' }, 'i', 'XP', 'x')!;
+  assert.equal(td.balance, 540);
+});
+
+test('investimento aparece como transferência', () => {
+  assert.deepEqual(moveRoute('DEBIT', 'XP', 'Tesouro Direto'), ['XP', 'Tesouro Direto']);
+  assert.deepEqual(moveRoute('CREDIT', 'XP', 'CDB'), ['CDB', 'XP']);
+  assert.deepEqual(moveRoute('DEBIT', null, null), ['Conta', 'Investimentos']);
 });

@@ -24,6 +24,12 @@ export function inPeriod(t: TxForAnalysis, key: PeriodKey, ym: YM, periods: Mont
   return c.ym.y === ym.y && c.ym.m === ym.m && effective === key;
 }
 
+/** Quanto foi para investimentos e quanto voltou (resgates). */
+export function investedIn(txs: TxForAnalysis[]): { aporte: number; resgate: number } {
+  const inv = txs.filter((t) => t.category_id === 'investimento');
+  return { aporte: sum(inv.filter((t) => t.type === 'DEBIT')), resgate: sum(inv.filter((t) => t.type === 'CREDIT')) };
+}
+
 export type Slice = { id: string; name: string; color: string; value: number };
 
 export function groupByCategory(txs: TxForAnalysis[], cats: Category[]): Slice[] {

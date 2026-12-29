@@ -2,14 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Chip, Field, Label, Loading, PrimaryButton, Screen, Segmented, TextButton, s as ui } from '../components/ui';
+import { Chip, Collapse, Dot, Field, Label, Loading, PrimaryButton, Screen, Segmented, TextButton, s as ui } from '../components/ui';
 import { C } from '../theme';
 import { RootStackParamList, useNav } from '../navigation';
 import {
   accountLabel, addRuleFrom, allTags, deleteTransaction, getPaySettings, getTransaction, insertManual, listAccounts,
-  listCategories, markNotTransfer, parseTags, saveMeta, Tx, updateManual,
+  listCategories, parseTags, saveMeta, Tx, undoTransfer, updateManual,
 } from '../db';
-import { guessCategory } from '../lib/categories';
+import { CatSource, formatCnpj, SOURCE_TEXT } from '../lib/classify';
+import { moveRoute } from '../lib/invest-moves';
 import { REASON_TEXT, TransferReason } from '../lib/transfers';
 import { Category } from '../lib/categories';
 import { longDate, todayYmd } from '../lib/dates';
@@ -34,6 +35,7 @@ export default function TransactionDetailScreen() {
   const [displayName, setDisplayName] = useState('');
   const [cycle, setCycle] = useState<'auto' | 'c5' | 'c20'>('auto');
   const [remember, setRemember] = useState(false);
+  const [picking, setPicking] = useState(isNew);
   // só para lançamento manual
   const [desc, setDesc] = useState('');
   const [amount, setAmount] = useState('');
@@ -51,6 +53,7 @@ export default function TransactionDetailScreen() {
         if (!t) return;
         setTx(t);
         setCategoryId(t.category_id);
+        setPicking(!t.category_id && t.type === 'DEBIT');
         setTags(parseTags(t.tags));
         setNote(t.note ?? '');
         setDisplayName(t.display_name ?? '');
@@ -110,7 +113,7 @@ export default function TransactionDetailScreen() {
       });
       if (remember && tx) {
         const n = await addRuleFrom(tx.description, categoryId, tags);
-        if (n > 0) Alert.alert('Regra criada', `Também apliquei em ${n} lançamento(s) parecido(s) que estavam sem categoria.`);
+        if (n > 0) Alert.alert('Regra criada', `Também apliquei em ${n} lançamento(s) parecido(s) que você não tinha classificado à mão.`);
       }
       nav.goBack();
     } finally {
@@ -126,7 +129,12 @@ export default function TransactionDetailScreen() {
     ]);
   };
 
-  const spendCats = cats;
+  const current = cats.find((c) => c.id === categoryId);
+  const isInv = categoryId === 'investimento';
+  const isMove = isInv || categoryId === 'transferencia';
+  const route = isInv && tx ? moveRoute(tx.type, accName.split(' · ')[0], tx.cat_detail) : null;
+  const company = tx?.company || tx?.merchant_name;
+  const auto = tx?.cat_source && tx.category_id === categoryId ? SOURCE_TEXT[tx.cat_source as CatSource] : null;
 
   return (
     <Screen edges={['bottom']}>
@@ -139,17 +147,15 @@ export default function TransactionDetailScreen() {
         </View>
       ) : tx ? (
         <View style={{ alignItems: 'center', gap: 6, paddingVertical: 4 }}>
-          <Text style={{ fontSize: 36, fontWeight: '800', color: tx.type === 'CREDIT' ? C.green : C.ink }}>
-            {tx.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(tx.amount))}
+          <Text style={{ fontSize: 36, fontWeight: '800', color: tx.type === 'CREDIT' && !isMove ? C.green : C.ink }}>
+            {isMove ? '' : tx.type === 'CREDIT' ? '+ ' : '− '}{brl(Math.abs(tx.amount))}
           </Text>
           <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink, textAlign: 'center' }}>{tx.description}</Text>
-          <Text style={{ fontSize: 13, color: C.muted }}>{longDate(tx.date)} · {accName}</Text>
+          <Text style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>{longDate(tx.date)} · {accName}</Text>
+          {route ? <Text style={{ fontSize: 14, fontWeight: '700', color: C.ink2 }}>⇄ {route.join(' → ')}</Text> : null}
           {tx.total_installments && tx.total_installments > 1 ? (
             <Text style={{ fontSize: 12, color: C.muted }}>Parcela {tx.installment_number} de {tx.total_installments}</Text>
           ) : null}
-          <Text style={{ fontSize: 12, color: C.muted, backgroundColor: C.track, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, marginTop: 4 }}>
-            Importado automaticamente via Pluggy
-          </Text>
         </View>
       ) : null}
 
@@ -167,67 +173,49 @@ export default function TransactionDetailScreen() {
               title="Não é transferência minha"
               color={C.danger}
               onPress={async () => {
-                const cat = tx.type === 'DEBIT' ? guessCategory(tx.pluggy_category, tx.description) : null;
-                await markNotTransfer(tx.id, cat === 'transferencia' ? null : cat);
+                await undoTransfer(tx);
                 nav.goBack();
               }}
             />
           </View>
-        ) : categoryId !== 'transferencia' ? (
-          <TextButton title="⇄ Isto é transferência entre minhas contas" color={C.green} onPress={() => setCategoryId('transferencia')} />
         ) : null
       ) : null}
 
-      {!manual ? (
-        <Field label="Nome para exibição" optional value={displayName} onChangeText={setDisplayName} placeholder="Ex.: Conserto da bicicleta" />
-      ) : null}
-
       <View style={{ gap: 10 }}>
-        <Label right="uma por lançamento · vai para o gráfico">Categoria</Label>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {spendCats.map((c) => (
-            <Chip key={c.id} label={c.name} color={c.color} active={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? null : c.id)} />
-          ))}
-        </View>
-        {categoryId && cats.find((c) => c.id === categoryId)?.excluded ? (
-          <Text style={ui.hint}>Esta categoria não entra no gráfico de gastos (evita contar o mesmo dinheiro duas vezes).</Text>
+        <Label>Categoria</Label>
+        {picking ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {cats.map((c) => (
+              <Chip key={c.id} label={c.name} color={c.color} active={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? null : c.id)} />
+            ))}
+          </View>
+        ) : (
+          <Pressable
+            onPress={() => setPicking(true)}
+            accessibilityRole="button"
+            accessibilityHint="Trocar a categoria"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.line }}
+          >
+            <Dot color={current?.color ?? C.warn} size={14} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>
+                {current?.name ?? 'Sem categoria'}{tx?.cat_detail && tx.category_id === categoryId ? ` · ${tx.cat_detail}` : ''}
+              </Text>
+              {auto ? <Text style={ui.hint}>Escolhida pelo app {auto}.</Text> : null}
+            </View>
+            <Text style={{ color: C.green, fontWeight: '700', fontSize: 13 }}>Trocar</Text>
+          </Pressable>
+        )}
+        {current?.excluded ? (
+          <Text style={ui.hint}>
+            {!isInv ? 'Não entra no total de gastos.'
+              : kind === 'CREDIT' ? 'Transferência: o dinheiro já era seu, então não conta como entrada.'
+                : 'Transferência: saiu da conta, mas continua sendo seu. Não conta como gasto.'}
+          </Text>
         ) : null}
       </View>
 
-      <View style={{ gap: 10 }}>
-        <Label right="quantas quiser · para filtrar depois">Tags</Label>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {tagOptions.map((t) => <Chip key={t} label={t} active={tags.includes(t)} onPress={() => toggleTag(t)} />)}
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextInput
-            value={newTag}
-            onChangeText={setNewTag}
-            onSubmitEditing={addTag}
-            placeholder="Nova tag (ex.: viagem)"
-            placeholderTextColor={C.faint}
-            accessibilityLabel="Nova tag"
-            style={[ui.input, { flex: 1 }]}
-          />
-          <Pressable onPress={addTag} accessibilityRole="button" accessibilityLabel="Adicionar tag" style={[ui.iconBtn, { width: 48, height: 48, borderRadius: 14 }]}>
-            <Ionicons name="add" size={22} color={C.ink} />
-          </Pressable>
-        </View>
-      </View>
-
-      <Field label="Observação" value={note} onChangeText={setNote} multiline placeholder="Ex.: Dividido com o João, ele me devolve metade"
-        style={{ minHeight: 88, paddingTop: 12, textAlignVertical: 'top' }} />
-
-      <View style={{ gap: 10 }}>
-        <Label right={`automático: ${autoCycle === 'c5' ? '5º dia útil' : 'dia 20'}`}>Sai de qual pagamento?</Label>
-        <Segmented
-          options={[{ value: 'auto', label: 'Pela data' }, { value: 'c5', label: '5º dia útil' }, { value: 'c20', label: 'Dia 20' }]}
-          value={cycle}
-          onChange={setCycle}
-        />
-      </View>
-
-      {!manual && tx ? (
+      {!manual && tx && picking ? (
         <Pressable onPress={() => setRemember(!remember)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 14, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.line }}>
           <Ionicons name={remember ? 'checkbox' : 'square-outline'} size={24} color={C.green} />
           <View style={{ flex: 1, gap: 2 }}>
@@ -236,6 +224,59 @@ export default function TransactionDetailScreen() {
           </View>
         </Pressable>
       ) : null}
+
+      {tx && (company || tx.merchant_cnpj) ? (
+        <View style={{ gap: 4, paddingHorizontal: 4 }}>
+          <Label>Loja</Label>
+          {company ? <Text style={{ fontSize: 14, color: C.ink }}>{company}</Text> : null}
+          {tx.activity ? <Text style={ui.hint}>{tx.activity}</Text> : null}
+          {tx.merchant_cnpj ? <Text style={ui.hint}>CNPJ {formatCnpj(tx.merchant_cnpj)}</Text> : null}
+        </View>
+      ) : null}
+
+      <Collapse title="Mais opções" sub="Nome, tags, observação e pagamento" open={!!tx && (!!tx.note || !!tx.display_name || parseTags(tx.tags).length > 0)}>
+        <View style={{ gap: 18 }}>
+          {!manual ? (
+            <Field label="Nome para exibição" optional value={displayName} onChangeText={setDisplayName} placeholder="Ex.: Conserto da bicicleta" />
+          ) : null}
+
+          <View style={{ gap: 10 }}>
+            <Label right="quantas quiser · para filtrar depois">Tags</Label>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {tagOptions.map((t) => <Chip key={t} label={t} active={tags.includes(t)} onPress={() => toggleTag(t)} />)}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TextInput
+                value={newTag}
+                onChangeText={setNewTag}
+                onSubmitEditing={addTag}
+                placeholder="Nova tag (ex.: viagem)"
+                placeholderTextColor={C.faint}
+                accessibilityLabel="Nova tag"
+                style={[ui.input, { flex: 1 }]}
+              />
+              <Pressable onPress={addTag} accessibilityRole="button" accessibilityLabel="Adicionar tag" style={[ui.iconBtn, { width: 48, height: 48, borderRadius: 14 }]}>
+                <Ionicons name="add" size={22} color={C.ink} />
+              </Pressable>
+            </View>
+          </View>
+
+          <Field label="Observação" value={note} onChangeText={setNote} multiline placeholder="Ex.: Dividido com o João, ele me devolve metade"
+            style={{ minHeight: 88, paddingTop: 12, textAlignVertical: 'top' }} />
+
+          <View style={{ gap: 10 }}>
+            <Label right={`automático: ${autoCycle === 'c5' ? '5º dia útil' : 'dia 20'}`}>Sai de qual pagamento?</Label>
+            <Segmented
+              options={[{ value: 'auto', label: 'Pela data' }, { value: 'c5', label: '5º dia útil' }, { value: 'c20', label: 'Dia 20' }]}
+              value={cycle}
+              onChange={setCycle}
+            />
+          </View>
+          {!manual && tx?.category_id !== 'transferencia' && categoryId !== 'transferencia' ? (
+            <TextButton title="⇄ É transferência entre minhas contas" color={C.green} onPress={() => { setCategoryId('transferencia'); setPicking(false); }} />
+          ) : null}
+        </View>
+      </Collapse>
 
       <PrimaryButton title="Salvar" onPress={save} loading={saving} />
       {tx && manual ? <TextButton title="Apagar lançamento" color={C.danger} onPress={remove} /> : null}
