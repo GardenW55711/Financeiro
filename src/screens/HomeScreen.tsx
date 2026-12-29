@@ -83,7 +83,7 @@ export default function HomeScreen() {
   const noData = data.accounts.length === 0 && data.txs.length === 0;
 
   return (
-    <Screen refreshing={syncing} onRefresh={doSync}>
+    <Screen refreshing={syncing} onRefresh={doSync} showcase>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ gap: 2, flex: 1 }}>
           <Text style={{ fontSize: 14, color: C.muted, fontWeight: '600' }}>Financeiro</Text>

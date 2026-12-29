@@ -1,32 +1,54 @@
 // Peças visuais reaproveitadas em todas as telas (como "blocos de Lego").
-import React, { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, Switch, TextInputProps, View, ViewStyle } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Pressable, RefreshControl, StyleProp, StyleSheet, Switch, TextInputProps, View, ViewStyle } from 'react-native';
 import { Text, TextInput } from './Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useIsFocused } from '@react-navigation/native';
+import { Backdrop, BackdropContext, barGlow, Frost } from './Backdrop';
 import { C, R } from '../theme';
 import { addMonths, monthLabel, YM } from '../lib/dates';
-
-const FUNDO = require('../../assets/fundo.jpg');
 
 export function Screen(props: {
   children: React.ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
   edges?: ('top' | 'bottom')[];
+  /** Barra de ouro em destaque no topo (só no Início) */
+  showcase?: boolean;
 }) {
+  const focused = useIsFocused();
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const content = useRef<View>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [top, setTop] = useState(0);
+  const [version, setVersion] = useState(0);
+  const glow = useMemo(() => barGlow(scrollY, !!props.showcase), [scrollY, props.showcase]);
+  const backdrop = useMemo(() => ({ ...size, scrollY, top, content, version, glow }), [size, scrollY, top, version, glow]);
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={props.edges ?? ['top']}>
-      <Image source={FUNDO} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
-      <ScrollView
-        contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: props.edges ? 40 : 120 }}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={props.onRefresh ? (
-          <RefreshControl refreshing={!!props.refreshing} onRefresh={props.onRefresh} colors={[C.primary]} />
-        ) : undefined}
-      >
-        {props.children}
-      </ScrollView>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: C.bg }}
+      edges={props.edges ?? ['top']}
+      onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+    >
+      <Backdrop width={size.width} glow={glow} moving={focused} />
+      <BackdropContext.Provider value={backdrop}>
+        <Animated.ScrollView
+          onLayout={(e) => setTop(e.nativeEvent.layout.y)}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+          scrollEventThrottle={16}
+          onContentSizeChange={() => setVersion((v) => v + 1)}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={props.onRefresh ? (
+            <RefreshControl refreshing={!!props.refreshing} onRefresh={props.onRefresh} colors={[C.primary]} />
+          ) : undefined}
+        >
+          <View ref={content} collapsable={false} style={{ padding: 20, gap: 18, paddingBottom: props.edges ? 40 : 120 }}>
+            {props.children}
+          </View>
+        </Animated.ScrollView>
+      </BackdropContext.Provider>
     </SafeAreaView>
   );
 }
@@ -66,7 +88,7 @@ export function LinkText({ title, onPress }: { title: string; onPress: () => voi
 }
 
 export function Card({ children, style, pad = true }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; pad?: boolean }) {
-  return <View style={[s.card, pad && { padding: 16 }, style]}>{children}</View>;
+  return <View style={[s.card, pad && { padding: 16 }, style]}><Frost radius={R.panel - 1} />{children}</View>;
 }
 
 export function Segmented<T extends string>({ options, value, onChange }: {
@@ -76,6 +98,7 @@ export function Segmented<T extends string>({ options, value, onChange }: {
 }) {
   return (
     <View style={s.seg} accessibilityRole="tablist">
+      <Frost radius={R.control + 3} />
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -280,6 +303,7 @@ export function Collapse({ title, sub, open: initial = false, children }: { titl
         accessibilityState={{ expanded: open }}
         style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: 56 }]}
       >
+        <Frost radius={R.panel - 1} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>{title}</Text>
           {sub ? <Text style={s.hint}>{sub}</Text> : null}
@@ -299,8 +323,8 @@ export const s = StyleSheet.create({
   title: { fontSize: 32, fontWeight: '800', color: C.ink, letterSpacing: -1.2 },
   sub: { fontSize: 14, color: C.muted, lineHeight: 20 },
   h2: { fontSize: 18, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },
-  card: { backgroundColor: C.card, borderRadius: R.panel, borderWidth: 1, borderColor: C.line },
-  seg: { flexDirection: 'row', gap: 4, padding: 4, backgroundColor: C.segBg, borderRadius: R.control + 4, borderWidth: 1, borderColor: C.line },
+  card: { borderRadius: R.panel, borderWidth: 1, borderColor: C.line },
+  seg: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: R.control + 4, borderWidth: 1, borderColor: C.line },
   segBtn: { flex: 1, minHeight: 40, borderRadius: R.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   segOn: { backgroundColor: C.segOn },
   segTxt: { fontSize: 13, fontWeight: '600', color: C.muted },

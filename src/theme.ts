@@ -3,7 +3,7 @@
 export const C = {
   bg: '#0C0742', // igual ao topo da imagem de fundo, para o cabeçalho emendar sem linha
   solid: '#1A1160', // onde não pode ser transparente: barra de baixo, janelas
-  card: 'rgba(15,9,70,0.62)',
+  card: 'rgba(15,9,70,0.52)', // tinta por cima do vidro fosco (ver Backdrop.tsx)
   control: 'rgba(255,255,255,0.07)', // campos, botões pequenos
   inset: 'rgba(255,255,255,0.05)', // blocos dentro de painéis
   line: 'rgba(190,182,255,0.20)',
