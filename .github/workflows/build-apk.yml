@@ -1,18 +1,24 @@
-# Gera o APK automaticamente no GitHub a cada envio para a branch main.
-# O arquivo final aparece em "Releases" do repositório, pronto para baixar no celular.
-name: Gerar APK
+# Publica uma versão nova a cada envio para a branch main.
+# - Mudou só o código: publica uma atualização interna (branch "ota"). O app se atualiza sozinho, sem APK.
+# - Mudou a parte nativa (bibliotecas, ícone, permissões): gera o APK e publica em "Releases".
+name: Publicar versão
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      apk:
+        description: Gerar APK mesmo se só o código mudou
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
   group: build-apk
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -27,16 +33,8 @@ jobs:
         with:
           node-version: 20
 
-      - name: Instalar Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
       - name: Instalar dependências
-        run: |
-          npm install --no-audit --no-fund
-          npx expo install --fix
+        run: npm ci --no-audit --no-fund
 
       - name: Conferir tipos (TypeScript)
         run: npx tsc --noEmit
@@ -45,13 +43,41 @@ jobs:
         run: npm test
 
       - name: Definir número da versão
+        run: node scripts/ota.js prepare ${{ github.run_number }}
+
+      - name: Baixar as atualizações já publicadas
         run: |
-          node -e "const f='app.json';const j=require('./'+f);j.expo.android.versionCode=Number(process.env.GITHUB_RUN_NUMBER);j.expo.version='1.0.'+process.env.GITHUB_RUN_NUMBER;require('fs').writeFileSync(f,JSON.stringify(j,null,2));"
+          if git ls-remote --exit-code --heads origin ota >/dev/null; then
+            git fetch --depth 1 origin ota
+            git worktree add ota FETCH_HEAD
+          else
+            mkdir ota
+          fi
+
+      - name: Só código ou precisa de APK?
+        id: modo
+        run: |
+          modo=$(node scripts/ota.js mode ota)
+          if [ "${{ inputs.apk }}" = "true" ]; then modo=apk; fi
+          echo "modo=$modo" >> "$GITHUB_OUTPUT"
+          echo "Tipo desta versão: $modo" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preparar o código da atualização
+        run: npx expo export --platform android --output-dir dist
+
+      - name: Instalar Java 17
+        if: steps.modo.outputs.modo == 'apk'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
       - name: Gerar projeto Android
+        if: steps.modo.outputs.modo == 'apk'
         run: npx expo prebuild --platform android --no-install --clean
 
       - name: Compilar APK
+        if: steps.modo.outputs.modo == 'apk'
         working-directory: android
         run: |
           set -o pipefail
@@ -66,15 +92,18 @@ jobs:
           }
 
       - name: Renomear APK
+        if: steps.modo.outputs.modo == 'apk'
         run: cp android/app/build/outputs/apk/release/app-release.apk financeiro-v1.0.${{ github.run_number }}.apk
 
       - name: Guardar APK no workflow
+        if: steps.modo.outputs.modo == 'apk'
         uses: actions/upload-artifact@v4
         with:
           name: financeiro-apk
           path: financeiro-v1.0.${{ github.run_number }}.apk
 
       - name: Publicar em Releases
+        if: steps.modo.outputs.modo == 'apk'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
@@ -85,3 +114,17 @@ jobs:
             APK gerado automaticamente a partir do commit ${{ github.sha }}.
             Baixe o arquivo .apk abaixo no celular Android para instalar ou atualizar.
           files: financeiro-v1.0.${{ github.run_number }}.apk
+
+      # Por último, para o app só ficar sabendo da versão quando tudo já estiver no ar
+      - name: Publicar atualização interna
+        run: |
+          node scripts/ota.js publish dist ota ${{ steps.modo.outputs.modo }}
+          tmp=$(mktemp -d)
+          rsync -a --exclude .git ota/ "$tmp"/
+          cd "$tmp"
+          git init -q -b ota
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Atualização 1.0.${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ota

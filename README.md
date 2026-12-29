@@ -61,13 +61,21 @@ Já o rendimento conta como entrada, e taxa de custódia e imposto contam como g
 O que você classifica à mão nunca é trocado. Para descobrir o ramo, o app envia **só o CNPJ da loja** para a BrasilAPI.
 Dá para desligar em *Ajustes → Classificação automática*.
 
+## Como o app se atualiza
+
+A cada envio para a `main`, o GitHub decide sozinho:
+
+- **Mudou só o código** (telas, regras, textos): publica uma atualização interna na branch `ota`. O app baixa ao abrir e usa na próxima abertura. Não instala nada, então o Play Protect não aparece.
+- **Mudou a parte nativa** (bibliotecas, ícone, permissões): gera um APK em *Releases*, e o app avisa para instalar.
+
+Não edite a branch `ota` à mão: ela é refeita a cada versão. Os detalhes estão em `scripts/ota.js`.
+
 ## Para desenvolver
 
 Requisitos: Node.js 20+, e para rodar no celular o app **Expo Go** ou um emulador Android.
 
 ```bash
-npm install
-npx expo install --fix   # alinha as versões das bibliotecas com o Expo
+npm ci                   # instala as versões exatas do package-lock.json
 npm test                 # testes das regras de pagamento, categorias e contas
 npx tsc --noEmit         # conferência de tipos
 npx expo start           # abre o servidor de desenvolvimento

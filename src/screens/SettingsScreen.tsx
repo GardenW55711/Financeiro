@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import { useFocusEffect } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card, Chip, Collapse, Field, Loading, Notice, PrimaryButton, RowDivider, Screen, Segmented, SwitchRow, TextButton, s as ui } from '../components/ui';
@@ -13,7 +14,7 @@ import { lookupEnabled, lookupMerchants, setLookupEnabled } from '../cnpj';
 import { Category, CATEGORY_COLORS, DEFAULT_CATEGORIES, Rule } from '../lib/categories';
 import { addMonths, shortDate, todayYmd, ymOf } from '../lib/dates';
 import { day20Payment, fifthBusinessDay, PaySettings } from '../lib/paydays';
-import { checkForUpdate, currentVersion, downloadAndInstall } from '../updater';
+import { applyUpdate, checkForUpdate, currentVersion } from '../updater';
 import { getBrapiToken, getQuote, setBrapiToken } from '../market';
 
 export default function SettingsScreen() {
@@ -167,9 +168,11 @@ export default function SettingsScreen() {
       if (!info) {
         Alert.alert('Tudo em dia', `Você já está na versão mais nova (${currentVersion()}).`);
       } else {
-        Alert.alert(`Versão ${info.version} disponível`, 'Quer baixar e instalar agora? Seus dados continuam.', [
+        Alert.alert(`Versão ${info.version} disponível`, info.kind === 'interna'
+          ? 'O app baixa e reabre sozinho. Seus dados continuam.'
+          : 'Esta precisa ser instalada pelo Android. Seus dados continuam.', [
           { text: 'Agora não', style: 'cancel' },
-          { text: 'Atualizar', onPress: () => downloadAndInstall(info) },
+          { text: 'Atualizar', onPress: () => applyUpdate(info).catch((e) => Alert.alert('Não deu para atualizar', String(e?.message ?? e))) },
         ]);
       }
     } catch (e: any) {
@@ -242,7 +245,7 @@ export default function SettingsScreen() {
           {items.length === 0 ? <Text style={ui.hint}>Nenhum ainda. Cole o ID de cada banco que aparece em “Connected Items” no painel da Pluggy.</Text> : null}
           {items.map((id) => (
             <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Ionicons name="business-outline" size={18} color={C.teal} />
+              <Ionicons name="business-outline" size={18} color={C.primaryInk} />
               <Text style={{ flex: 1, fontSize: 12, color: C.ink2, fontFamily: 'monospace' }} numberOfLines={1}>{id}</Text>
               <Pressable onPress={() => removeItem(id)} accessibilityRole="button" accessibilityLabel="Remover banco" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="trash-outline" size={20} color={C.danger} />
@@ -292,7 +295,7 @@ export default function SettingsScreen() {
             hint="Ajuda a reconhecer Pix para você mesmo. Se tiver mais de um jeito, separe por vírgula."
           />
           {nameHint && !names.trim() ? (
-            <TextButton title={`Usar “${nameHint}”`} color={C.green} onPress={() => setNames(nameHint)} />
+            <TextButton title={`Usar “${nameHint}”`} color={C.link} onPress={() => setNames(nameHint)} />
           ) : null}
           <PrimaryButton title="Salvar e reconhecer agora" onPress={runDetection} loading={detecting} />
           <Text style={ui.hint}>
@@ -318,7 +321,7 @@ export default function SettingsScreen() {
           />
           <PrimaryButton title="Salvar e testar" onPress={saveBrapi} loading={testingBrapi} />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <TextButton title="Abrir brapi.dev" onPress={() => Linking.openURL('https://brapi.dev/dashboard')} color={C.green} />
+            <TextButton title="Abrir brapi.dev" onPress={() => Linking.openURL('https://brapi.dev/dashboard')} color={C.link} />
             {brapiSaved ? <TextButton title="Remover token" color={C.danger} onPress={async () => { await setBrapiToken(null); setBrapiSaved(false); }} /> : null}
           </View>
         </Card>
@@ -394,7 +397,7 @@ export default function SettingsScreen() {
         <Card style={{ gap: 10 }}>
           <Text style={{ fontSize: 14, color: C.ink }}>Financeiro · versão {currentVersion()}</Text>
           <PrimaryButton title="Verificar atualização" onPress={checkUpdate} loading={checking} />
-          <Text style={ui.hint}>O app também confere sozinho toda vez que é aberto e mostra um aviso no Início.</Text>
+          <Text style={ui.hint}>O app se atualiza sozinho: baixa a versão nova ao abrir e usa ela na próxima abertura.</Text>
         </Card>
       </Collapse>
 

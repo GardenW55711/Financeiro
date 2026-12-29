@@ -1,16 +1,21 @@
-// Verificador de atualização: olha a página "Releases" do repositório no GitHub,
-// e se houver versão mais nova baixa o APK e abre o instalador do Android.
-// Analogia: o app espia a vitrine da loja; se chegou modelo novo, ele mesmo traz para você instalar.
+// Verificador de atualização. Existem dois tipos:
+// - "interna": só o código mudou. O app baixa e troca por dentro, sem instalar nada (sem Play Protect).
+//   É o caso normal. Ao abrir, o Android já baixa sozinho e a versão nova vale na próxima abertura.
+// - "apk": mudou a parte nativa (bibliotecas, ícone, permissões). Aí precisa instalar o APK do GitHub.
 
 import Constants from 'expo-constants';
 import * as FileSystem from 'expo-file-system';
 import * as IntentLauncher from 'expo-intent-launcher';
+import * as Updates from 'expo-updates';
 import { Linking } from 'react-native';
-import { compareVersions } from './lib/version';
+import { compareVersions, updateKind } from './lib/version';
 
 export const REPO = 'GardenW55711/Financeiro';
 
+const STATUS_URL = `https://raw.githubusercontent.com/${REPO}/ota/status.json`;
+
 export type UpdateInfo = {
+  kind: 'interna' | 'apk';
   version: string;
   notes: string;
   apkUrl: string;
@@ -62,19 +67,38 @@ async function latestRelease(): Promise<{ version: string; apkUrl: string; notes
 
 /** Retorna os dados da versão nova, ou null se o app já está atualizado. */
 export async function checkForUpdate(): Promise<UpdateInfo | null> {
+  try {
+    const res = await fetch(`${STATUS_URL}?t=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } });
+    if (res.ok) {
+      const status = await res.json();
+      const kind = updateKind(status, currentVersion(), Updates.runtimeVersion);
+      if (!kind) return null;
+      const version = kind === 'apk' ? status.apkVersion : status.version;
+      return {
+        kind, version, notes: '',
+        apkUrl: `https://github.com/${REPO}/releases/download/v${version}/financeiro-v${version}.apk`,
+        pageUrl: `https://github.com/${REPO}/releases/latest`,
+      };
+    }
+  } catch {
+    // sem o arquivo de status: olha a página de versões do GitHub
+  }
   const rel = await latestRelease();
-  if (!rel) return null;
-  if (compareVersions(rel.version, currentVersion()) <= 0) return null;
-  return {
-    version: rel.version,
-    notes: rel.notes,
-    apkUrl: rel.apkUrl,
-    pageUrl: `https://github.com/${REPO}/releases/latest`,
-  };
+  if (!rel || compareVersions(rel.version, currentVersion()) <= 0) return null;
+  return { kind: 'apk', ...rel, pageUrl: `https://github.com/${REPO}/releases/latest` };
+}
+
+/** Aplica a versão nova. onProgress (0 a 1) só é usado no APK. */
+export async function applyUpdate(info: UpdateInfo, onProgress?: (p: number) => void): Promise<void> {
+  if (info.kind === 'apk') return downloadAndInstall(info, onProgress);
+  const check = await Updates.checkForUpdateAsync();
+  if (!check.isAvailable) throw new Error('A versão nova ainda está chegando ao GitHub. Tente de novo em alguns minutos.');
+  await Updates.fetchUpdateAsync();
+  await Updates.reloadAsync();
 }
 
 /** Baixa o APK e abre a tela de instalação. onProgress recebe de 0 a 1. */
-export async function downloadAndInstall(info: UpdateInfo, onProgress?: (p: number) => void): Promise<void> {
+async function downloadAndInstall(info: UpdateInfo, onProgress?: (p: number) => void): Promise<void> {
   const dest = `${FileSystem.cacheDirectory}financeiro-v${info.version}.apk`;
   try {
     const dl = FileSystem.createDownloadResumable(info.apkUrl, dest, {}, (p) => {

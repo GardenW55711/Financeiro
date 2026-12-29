@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Font from 'expo-font';
+import { FONTS, Text } from './src/components/Text';
 import { getDb } from './src/db';
 import { C } from './src/theme';
 import { Loading } from './src/components/ui';
@@ -27,7 +29,7 @@ import InvestmentEditScreen from './src/screens/InvestmentEditScreen';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
-const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: C.bg, primary: C.green, card: '#fff', text: C.ink } };
+const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: C.bg, primary: C.primary, card: C.bg, text: C.ink } };
 
 const ICONS: Record<keyof TabParamList, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
   Inicio: ['home', 'home-outline'],
@@ -38,13 +40,20 @@ const ICONS: Record<keyof TabParamList, [keyof typeof Ionicons.glyphMap, keyof t
 };
 
 function Tabs() {
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: C.green,
+        tabBarActiveTintColor: C.link,
         tabBarInactiveTintColor: C.muted,
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: 'Geist-Medium' },
+        tabBarItemStyle: { paddingVertical: 6 },
+        tabBarStyle: {
+          position: 'absolute', left: 0, right: 0, bottom: Math.max(bottom, 12), marginHorizontal: 12, height: 64, paddingBottom: 0,
+          borderRadius: 22, borderWidth: 1, borderTopWidth: 1, borderColor: C.line, borderTopColor: C.line, backgroundColor: C.solid,
+          elevation: 6, shadowColor: '#140958', shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 8 },
+        },
         tabBarIcon: ({ focused, color, size }) => (
           <Ionicons name={ICONS[route.name][focused ? 0 : 1]} size={size} color={color} />
         ),
@@ -52,7 +61,7 @@ function Tabs() {
     >
       <Tab.Screen name="Inicio" component={HomeScreen} options={{ title: 'Início' }} />
       <Tab.Screen name="Lancamentos" component={TransactionsScreen} options={{ title: 'Gastos' }} />
-      <Tab.Screen name="ContasFixas" component={BillsScreen} options={{ title: 'Contas fixas' }} />
+      <Tab.Screen name="ContasFixas" component={BillsScreen} options={{ title: 'Contas' }} />
       <Tab.Screen name="Calendario" component={CalendarScreen} options={{ title: 'Calendário' }} />
       <Tab.Screen name="Carteira" component={InvestmentsScreen} options={{ title: 'Carteira' }} />
     </Tab.Navigator>
@@ -64,7 +73,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getDb().then(() => setReady(true)).catch((e) => setError(String(e?.message ?? e)));
+    // Se a fonte falhar, o app abre com a fonte do Android
+    Promise.all([getDb(), Font.loadAsync(FONTS).catch(() => {})]).then(() => setReady(true)).catch((e) => setError(String(e?.message ?? e)));
   }, []);
 
   if (error) {
@@ -80,13 +90,13 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <NavigationContainer theme={theme}>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Stack.Navigator
           screenOptions={{
             headerStyle: { backgroundColor: C.bg },
             headerShadowVisible: false,
-            headerTintColor: C.green,
-            headerTitleStyle: { color: C.ink, fontWeight: '800' },
+            headerTintColor: C.link,
+            headerTitleStyle: { color: C.ink, fontFamily: 'Geist-SemiBold' },
             contentStyle: { backgroundColor: C.bg },
           }}
         >

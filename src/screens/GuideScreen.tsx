@@ -1,9 +1,10 @@
 // Guia: os principais métodos para analisar investimentos, em linguagem simples.
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../components/Text';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Card, Chip, Screen } from '../components/ui';
+import { Card, Chip, Screen, PlusBox } from '../components/ui';
 import { C } from '../theme';
 import { RootStackParamList } from '../navigation';
 import { DISCLAIMER, GUIDE } from '../content/guide';
@@ -28,7 +29,7 @@ export default function GuideScreen() {
 
       <View style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Ionicons name={sec.icon as any} size={24} color={C.green} />
+          <Ionicons name={sec.icon as any} size={24} color={C.link} />
           <Text style={{ flex: 1, fontSize: 22, fontWeight: '800', color: C.ink }}>{sec.title}</Text>
         </View>
         <Text style={{ fontSize: 14, color: C.ink2, lineHeight: 21 }}>{sec.intro}</Text>
@@ -40,14 +41,14 @@ export default function GuideScreen() {
           <Card key={t.title} pad={false}>
             <Pressable onPress={() => setOpen(isOpen ? null : i)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 }}>
               <Text style={{ flex: 1, fontSize: 15, fontWeight: '800', color: C.ink }}>{t.title}</Text>
-              <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={C.faint} />
+              <PlusBox open={isOpen} />
             </Pressable>
             {isOpen ? (
               <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}>
                 <Text style={{ fontSize: 14, color: C.ink2, lineHeight: 21 }}>{t.body}</Text>
                 {t.formula ? (
-                  <View style={{ backgroundColor: C.greenSoft, borderRadius: 12, padding: 12 }}>
-                    <Text style={{ fontSize: 11, fontWeight: '800', color: C.greenDark, marginBottom: 2 }}>COMO CALCULA</Text>
+                  <View style={{ backgroundColor: C.primarySoft, borderRadius: 12, padding: 12 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '800', color: C.primaryInk, marginBottom: 2 }}>COMO CALCULA</Text>
                     <Text style={{ fontSize: 14, fontWeight: '700', color: C.ink }}>{t.formula}</Text>
                   </View>
                 ) : null}

@@ -1,6 +1,7 @@
 // Lançar ou editar um investimento à mão (para o que o banco não compartilha).
 import React, { useEffect, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert, View } from 'react-native';
+import { Text } from '../components/Text';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { Chip, Field, Label, PrimaryButton, Screen, s as ui } from '../components/ui';
 import { C } from '../theme';

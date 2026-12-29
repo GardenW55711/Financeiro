@@ -1,11 +1,13 @@
 // Aba Carteira: painel de todos os investimentos + atalhos para o guia e as calculadoras.
 import React, { useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
+import { Text } from '../components/Text';
 import { useFocusEffect } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card, DashedButton, Empty, H2, LinkText, Loading, Notice, RowDivider, Screen, Segmented } from '../components/ui';
 import { AllocationCard, numText, pctText, StatBox } from '../components/invest';
-import { C } from '../theme';
+import Hero from '../components/Hero';
+import { C, R } from '../theme';
 import { useNav } from '../navigation';
 import { getSetting, listInvestments, setSetting } from '../db';
 import { syncAll } from '../pluggy';
@@ -98,7 +100,7 @@ export default function InvestmentsScreen() {
     <Screen refreshing={refreshing} onRefresh={refresh}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ gap: 2 }}>
-          <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink, letterSpacing: -0.3 }}>Carteira</Text>
+          <Text style={{ fontSize: 32, fontWeight: '800', color: C.ink, letterSpacing: -1.2 }}>Carteira</Text>
           <Text style={{ fontSize: 12, color: C.muted }}>Seus investimentos e como analisá-los</Text>
         </View>
         <Pressable onPress={toggleHidden} hitSlop={12} accessibilityRole="button" accessibilityLabel={hidden ? 'Mostrar valores' : 'Esconder valores'}>
@@ -115,9 +117,9 @@ export default function InvestmentsScreen() {
       {view === 'painel' ? (
         <>
           {/* Resumo */}
-          <View style={{ backgroundColor: C.teal, borderRadius: 22, padding: 20, gap: 12 }}>
-            <Text style={{ fontSize: 13, fontWeight: '600', color: C.tealSoft }}>Total investido hoje</Text>
-            <Text style={{ fontSize: 32, fontWeight: '800', color: '#fff', letterSpacing: -0.5 }}>{money(s.total)}</Text>
+          <Hero style={{ gap: 12 }}>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: C.onDark }}>Total investido hoje</Text>
+            <Text style={{ fontSize: 32, fontWeight: '800', color: '#fff', letterSpacing: -1.4 }}>{money(s.total)}</Text>
             <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
               <Tile label="Você aplicou" value={s.invested !== null ? money(s.invested) : '—'} />
               <Tile
@@ -126,16 +128,16 @@ export default function InvestmentsScreen() {
                 sub={s.profitPct !== null ? pctText(s.profitPct) : undefined}
               />
             </View>
-            <Text style={{ fontSize: 11, color: C.tealSoft }}>
+            <Text style={{ fontSize: 11, color: C.onDark }}>
               {s.count} investimento(s). Valores brutos, antes do imposto. Puxe para baixo para atualizar.
             </Text>
-          </View>
+          </Hero>
 
           {/* Termômetro da economia */}
           <Card style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={{ fontSize: 14, fontWeight: '800', color: C.ink }}>Termômetro da economia</Text>
-              <Text style={{ fontSize: 10, color: C.faint }}>Banco Central</Text>
+              <Text style={{ fontSize: 11, color: C.faint }}>Banco Central</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <StatBox label="CDI ao ano" value={pctText(rates?.cdi, 2)} sub="referência da renda fixa" />
@@ -205,7 +207,7 @@ export default function InvestmentsScreen() {
                       <Pressable onPress={() => nav.navigate('Ativo', { id: i.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 }}>
                         <View style={{ width: 52, alignItems: 'center' }}>
                           <Text style={{ fontSize: 15, fontWeight: '800', color: i.days <= 30 ? C.warn : C.ink }}>{i.days}</Text>
-                          <Text style={{ fontSize: 10, color: C.muted }}>dias</Text>
+                          <Text style={{ fontSize: 11, color: C.muted }}>dias</Text>
                         </View>
                         <View style={{ flex: 1 }}>
                           <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink }} numberOfLines={1}>{i.name}</Text>
@@ -304,10 +306,10 @@ export default function InvestmentsScreen() {
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <View style={{ flex: 1, minWidth: 130, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 10, gap: 2 }}>
-      <Text style={{ fontSize: 11, color: C.tealSoft, fontWeight: '600' }}>{label}</Text>
+    <View style={{ flex: 1, minWidth: 130, backgroundColor: 'rgba(12,7,66,0.28)', borderRadius: 12, padding: 10, gap: 2 }}>
+      <Text style={{ fontSize: 11, color: C.onDark, fontWeight: '600' }}>{label}</Text>
       <Text style={{ fontSize: 15, color: '#fff', fontWeight: '800' }}>{value}</Text>
-      {sub ? <Text style={{ fontSize: 11, color: C.tealSoft, fontWeight: '700' }}>{sub}</Text> : null}
+      {sub ? <Text style={{ fontSize: 11, color: C.onDark, fontWeight: '700' }}>{sub}</Text> : null}
     </View>
   );
 }
@@ -316,8 +318,8 @@ function LearnCard({ icon, title, text, onPress }: { icon: string; title: string
   return (
     <Pressable onPress={onPress} accessibilityRole="button">
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: C.greenSoft, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={icon as any} size={22} color={C.green} />
+        <View style={{ width: 36, height: 36, borderRadius: R.tile, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={icon as any} size={22} color={C.link} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 15, fontWeight: '800', color: C.ink }}>{title}</Text>
@@ -334,13 +336,13 @@ function ShortcutRow({ nav }: { nav: ReturnType<typeof useNav> }) {
     <View style={{ flexDirection: 'row', gap: 10 }}>
       <Pressable onPress={() => nav.navigate('Guia')} style={{ flex: 1 }} accessibilityRole="button">
         <Card style={{ alignItems: 'center', gap: 6 }}>
-          <Ionicons name="book-outline" size={22} color={C.green} />
+          <Ionicons name="book-outline" size={22} color={C.link} />
           <Text style={{ fontSize: 13, fontWeight: '800', color: C.ink }}>Guia de análise</Text>
         </Card>
       </Pressable>
       <Pressable onPress={() => nav.navigate('Calculadoras')} style={{ flex: 1 }} accessibilityRole="button">
         <Card style={{ alignItems: 'center', gap: 6 }}>
-          <Ionicons name="calculator-outline" size={22} color={C.green} />
+          <Ionicons name="calculator-outline" size={22} color={C.link} />
           <Text style={{ fontSize: 13, fontWeight: '800', color: C.ink }}>Calculadoras</Text>
         </Card>
       </Pressable>

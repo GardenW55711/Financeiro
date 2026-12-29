@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card, Chip, Empty, IconButton, Loading, MonthNav, RowDivider, Screen, Title } from '../components/ui';
-import { C } from '../theme';
+import { C, R } from '../theme';
 import { TabParamList, useNav } from '../navigation';
 import { Account, accountLabel, listAccounts, listCategories, listTransactions, parseTags, Tx } from '../db';
 import { Category } from '../lib/categories';
@@ -83,7 +84,7 @@ export default function TransactionsScreen() {
       </View>
       <MonthNav ym={ym} onChange={setYm} />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, backgroundColor: C.control, borderWidth: 1, borderColor: C.line, borderRadius: R.control }}>
         <Ionicons name="search" size={18} color={C.muted} />
         <TextInput
           value={search}
@@ -94,7 +95,7 @@ export default function TransactionsScreen() {
           style={{ flex: 1, fontSize: 15, color: C.ink, minHeight: 44 }}
         />
         <Pressable onPress={() => setShowFilters(!showFilters)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Filtros" accessibilityState={{ expanded: showFilters }}>
-          <Ionicons name={showFilters ? 'close' : 'filter'} size={20} color={cat || acc ? C.green : C.ink2} />
+          <Ionicons name={showFilters ? 'close' : 'filter'} size={20} color={cat || acc ? C.link : C.ink2} />
         </Pressable>
       </View>
 
@@ -143,7 +144,7 @@ export default function TransactionsScreen() {
                     {i > 0 ? <RowDivider /> : null}
                     <Pressable onPress={() => nav.navigate('Detalhe', { id: t.id })} style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 14, paddingVertical: 12, alignItems: 'center' }}>
                       <View style={{
-                        width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
+                        width: 36, height: 36, borderRadius: R.tile, alignItems: 'center', justifyContent: 'center',
                         backgroundColor: isIn ? C.greenSoft : none ? C.warnSoft : `${c?.color ?? C.faint}22`,
                         borderWidth: none ? 1.5 : 0, borderStyle: 'dashed', borderColor: C.warn,
                       }}>

@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
+import { Text } from '../components/Text';
 import { useFocusEffect } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card, Dot, Empty, H2, IconButton, LinkText, Loading, MonthNav, Notice, Pill, pw, RowDivider, Screen, Segmented } from '../components/ui';
@@ -82,7 +83,7 @@ export default function HomeScreen() {
   const noData = data.accounts.length === 0 && data.txs.length === 0;
 
   return (
-    <Screen refreshing={syncing} onRefresh={doSync}>
+    <Screen refreshing={syncing} onRefresh={doSync} showcase>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ gap: 2, flex: 1 }}>
           <Text style={{ fontSize: 14, color: C.muted, fontWeight: '600' }}>Financeiro</Text>
@@ -119,7 +120,7 @@ export default function HomeScreen() {
       <Card pad={false}>
         <View style={{ padding: 18, gap: 10 }}>
           <Text style={{ fontSize: 13, color: C.muted, fontWeight: '600' }}>{rangeLabel}</Text>
-          <Text style={{ fontSize: 34, fontWeight: '800', color: C.ink, letterSpacing: -0.5 }}>{brl(view.total)}</Text>
+          <Text style={{ fontSize: 34, fontWeight: '800', color: C.ink, letterSpacing: -1.4 }}>{brl(view.total)}</Text>
           {diff !== null ? (
             <Text style={{ fontSize: 13, fontWeight: '700', color: diff > 0 ? C.warn : C.green }}>
               {diff > 0 ? '▲' : '▼'} {Math.abs(Math.round(diff))}% {diff > 0 ? 'a mais' : 'a menos'} que o {period === 'mes' ? 'mês' : 'ciclo'} anterior
@@ -128,7 +129,7 @@ export default function HomeScreen() {
           {view.total > 0 ? (
             <View style={{ height: 12, borderRadius: 6, overflow: 'hidden', flexDirection: 'row', backgroundColor: C.track }}>
               {view.cats.map((c) => (
-                <View key={c.id} style={{ width: pw(pct(c.value, view.total)), backgroundColor: c.color, borderRightWidth: 2, borderRightColor: '#fff' }} />
+                <View key={c.id} style={{ width: pw(pct(c.value, view.total)), backgroundColor: c.color, borderRightWidth: 2, borderRightColor: C.solid }} />
               ))}
             </View>
           ) : <Text style={{ fontSize: 13, color: C.muted }}>Nenhum gasto neste período ainda.</Text>}
@@ -152,7 +153,7 @@ export default function HomeScreen() {
           <View>
             <RowDivider />
             <Pressable onPress={() => setAllCats(!allCats)} accessibilityRole="button" style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: C.green, fontWeight: '700', fontSize: 13 }}>{allCats ? 'Mostrar menos' : `Ver mais ${rest}`}</Text>
+              <Text style={{ color: C.link, fontWeight: '700', fontSize: 13 }}>{allCats ? 'Mostrar menos' : `Ver mais ${rest}`}</Text>
             </Pressable>
           </View>
         ) : null}

@@ -1,10 +1,12 @@
 // Análise de um investimento seu, ou de qualquer ação/FII que você digitar.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Card, Chip, Empty, H2, Loading, Notice, PrimaryButton, RowDivider, Screen, TextButton, pw, s as ui } from '../components/ui';
 import { IndicatorRow, numText, pctText, StatBox } from '../components/invest';
+import Hero from '../components/Hero';
 import { C } from '../theme';
 import { RootStackParamList, useNav } from '../navigation';
 import { deleteInvestment, getInvestment } from '../db';
@@ -113,18 +115,18 @@ export default function AssetScreen() {
   return (
     <Screen edges={['bottom']} refreshing={qLoading} onRefresh={symbol ? () => fetchQuote(symbol, true) : undefined}>
       {/* Cabeçalho */}
-      <View style={{ backgroundColor: C.teal, borderRadius: 22, padding: 20, gap: 10 }}>
-        <Text style={{ fontSize: 13, fontWeight: '600', color: C.tealSoft }}>
+      <Hero style={{ gap: 10 }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: C.onDark }}>
           {[inv ? assetClass(inv) : fii ? 'FII' : 'Ação', inv?.bank_name, subtypeLabel(inv?.subtype ?? null)].filter(Boolean).join(' · ')}
         </Text>
         <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff' }}>{inv?.name ?? quote?.name ?? symbol}</Text>
-        {inv ? <Text style={{ fontSize: 30, fontWeight: '800', color: '#fff' }}>{money(inv.balance)}</Text> : null}
+        {inv ? <Text style={{ fontSize: 30, fontWeight: '800', color: '#fff' , letterSpacing: -1.4}}>{money(inv.balance)}</Text> : null}
         {quote?.price ? (
-          <Text style={{ fontSize: 14, fontWeight: '700', color: C.tealSoft }}>
+          <Text style={{ fontSize: 14, fontWeight: '700', color: C.onDark }}>
             Cotação R$ {numText(quote.price)}{quote.changePct !== null ? `  ${quote.changePct >= 0 ? '▲' : '▼'} ${pctText(Math.abs(quote.changePct), 2)} hoje` : ''}
           </Text>
         ) : null}
-      </View>
+      </Hero>
 
       {/* Dados do seu investimento */}
       {inv ? (
@@ -201,7 +203,7 @@ export default function AssetScreen() {
                 </Text>
                 <TextButton
                   title="Abrir na calculadora"
-                  color={C.green}
+                  color={C.link}
                   onPress={() => nav.navigate('Calculadoras', { tool: fii ? 'teto' : 'graham', lpa: quote.lpa ?? undefined, vpa: quote.vpa ?? undefined, div12m: quote.dividends12m ?? undefined, price: quote.price ?? undefined })}
                 />
               </Card>
@@ -234,18 +236,18 @@ export default function AssetScreen() {
           <Card style={{ gap: 8 }}>
             {(fii ? FII_CHECKLIST : STOCK_CHECKLIST).map((c) => (
               <View key={c} style={{ flexDirection: 'row', gap: 8 }}>
-                <Ionicons name="checkbox-outline" size={16} color={C.green} />
+                <Ionicons name="checkbox-outline" size={16} color={C.link} />
                 <Text style={{ flex: 1, fontSize: 13, color: C.ink2, lineHeight: 18 }}>{c}</Text>
               </View>
             ))}
-            <TextButton title={fii ? 'Entender os indicadores de FII' : 'Entender os indicadores de ações'} color={C.green} onPress={() => nav.navigate('Guia', { section: fii ? 'fii' : 'acoes' })} />
+            <TextButton title={fii ? 'Entender os indicadores de FII' : 'Entender os indicadores de ações'} color={C.link} onPress={() => nav.navigate('Guia', { section: fii ? 'fii' : 'acoes' })} />
           </Card>
         </>
       ) : null}
 
       {inv?.source === 'manual' ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <TextButton title="Editar" color={C.green} onPress={() => nav.navigate('Investimento', { id: inv.id })} />
+          <TextButton title="Editar" color={C.link} onPress={() => nav.navigate('Investimento', { id: inv.id })} />
           <TextButton
             title="Apagar"
             color={C.danger}
@@ -294,7 +296,7 @@ function RangeCard({ low, high, price }: { low: number; high: number; price: num
     <Card style={{ gap: 8 }}>
       <Text style={{ fontSize: 13, fontWeight: '800', color: C.ink }}>Preço nas últimas 52 semanas</Text>
       <View style={{ height: 8, borderRadius: 4, backgroundColor: C.track }}>
-        <View style={{ position: 'absolute', left: pw(p), top: -4, width: 16, height: 16, marginLeft: -8, borderRadius: 8, backgroundColor: C.green, borderWidth: 3, borderColor: '#fff' }} />
+        <View style={{ position: 'absolute', left: pw(p), top: -4, width: 16, height: 16, marginLeft: -8, borderRadius: 8, backgroundColor: C.primary, borderWidth: 3, borderColor: '#fff' }} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={{ fontSize: 11, color: C.muted }}>Mínima R$ {numText(low)}</Text>

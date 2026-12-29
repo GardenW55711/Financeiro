@@ -13,3 +13,5 @@ ios/
 .env.*
 npm-debug.*
 .DS_Store
+dist-info.json
+ota/
