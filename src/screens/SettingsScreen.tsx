@@ -13,7 +13,7 @@ import { lookupEnabled, lookupMerchants, setLookupEnabled } from '../cnpj';
 import { Category, CATEGORY_COLORS, DEFAULT_CATEGORIES, Rule } from '../lib/categories';
 import { addMonths, shortDate, todayYmd, ymOf } from '../lib/dates';
 import { day20Payment, fifthBusinessDay, PaySettings } from '../lib/paydays';
-import { checkForUpdate, currentVersion, downloadAndInstall } from '../updater';
+import { applyUpdate, checkForUpdate, currentVersion } from '../updater';
 import { getBrapiToken, getQuote, setBrapiToken } from '../market';
 
 export default function SettingsScreen() {
@@ -167,9 +167,11 @@ export default function SettingsScreen() {
       if (!info) {
         Alert.alert('Tudo em dia', `Você já está na versão mais nova (${currentVersion()}).`);
       } else {
-        Alert.alert(`Versão ${info.version} disponível`, 'Quer baixar e instalar agora? Seus dados continuam.', [
+        Alert.alert(`Versão ${info.version} disponível`, info.kind === 'interna'
+          ? 'O app baixa e reabre sozinho. Seus dados continuam.'
+          : 'Esta precisa ser instalada pelo Android. Seus dados continuam.', [
           { text: 'Agora não', style: 'cancel' },
-          { text: 'Atualizar', onPress: () => downloadAndInstall(info) },
+          { text: 'Atualizar', onPress: () => applyUpdate(info).catch((e) => Alert.alert('Não deu para atualizar', String(e?.message ?? e))) },
         ]);
       }
     } catch (e: any) {
@@ -394,7 +396,7 @@ export default function SettingsScreen() {
         <Card style={{ gap: 10 }}>
           <Text style={{ fontSize: 14, color: C.ink }}>Financeiro · versão {currentVersion()}</Text>
           <PrimaryButton title="Verificar atualização" onPress={checkUpdate} loading={checking} />
-          <Text style={ui.hint}>O app também confere sozinho toda vez que é aberto e mostra um aviso no Início.</Text>
+          <Text style={ui.hint}>O app se atualiza sozinho: baixa a versão nova ao abrir e usa ela na próxima abertura.</Text>
         </Card>
       </Collapse>
 

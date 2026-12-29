@@ -276,3 +276,14 @@ test('investimento aparece como transferência', () => {
   assert.deepEqual(moveRoute('CREDIT', 'XP', 'CDB'), ['CDB', 'XP']);
   assert.deepEqual(moveRoute('DEBIT', null, null), ['Conta', 'Investimentos']);
 });
+
+import { updateKind } from '../src/lib/version';
+
+test('atualização: interna, APK ou nenhuma', () => {
+  const s = { version: '1.0.20', runtime: 'aaa', apkVersion: '1.0.15' };
+  assert.equal(updateKind(s, '1.0.19', 'aaa'), 'interna');
+  assert.equal(updateKind(s, '1.0.20', 'aaa'), null);
+  assert.equal(updateKind(s, '1.0.12', 'bbb'), 'apk'); // parte nativa antiga
+  assert.equal(updateKind(s, '1.0.12', null), 'apk');
+  assert.equal(updateKind(s, '1.0.16', 'bbb'), null); // não oferece APK mais velho que o instalado
+});

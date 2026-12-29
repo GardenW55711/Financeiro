@@ -8,3 +8,15 @@ export function compareVersions(a: string, b: string): number {
   }
   return 0;
 }
+
+export type PublishedStatus = { version: string; runtime: string; apkVersion: string };
+
+/**
+ * Que tipo de atualização serve para este celular? null = já está em dia.
+ * Se a parte nativa (runtime) é a mesma, troca só o código. Se é outra, precisa do APK.
+ */
+export function updateKind(s: PublishedStatus, current: string, runtime: string | null): 'interna' | 'apk' | null {
+  if (compareVersions(s.version, current) <= 0) return null;
+  if (s.runtime === runtime) return 'interna';
+  return compareVersions(s.apkVersion, current) > 0 ? 'apk' : null;
+}
